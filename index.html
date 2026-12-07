@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iCall × B.TECH Ops Hub | مركز التحديثات</title>
+  <!-- Google Fonts: Cairo & Tajawal for crisp Arabic UI + Plus Jakarta Sans & Inter for English -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Plus Jakarta Sans', 'sans-serif'],
+            latin: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+          },
+          colors: {
+            btech: {
+              DEFAULT: '#FF6B00',
+              dark: '#E05A00',
+              light: '#FFF3EB',
+              border: '#FFD4B3',
+            },
+            icall: {
+              navy: '#0F172A',
+              slate: '#1E293B',
+              accent: '#38BDF8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbars and subtle operational polish */
+    body {
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F6F9;
+      color: #0F172A;
+    }
+    .ltr-inline {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    }
+    .mixed-text {
+      unicode-bidi: plaintext;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.25); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+    .urgent-glow {
+      animation: pulse-border 2.4s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-500 selection:text-white">
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-[#0F172A] text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        
+        <!-- Dual Brand Lockup SVG: iCall × B.TECH Ops Hub -->
+        <div class="flex items-center gap-3">
+          <div class="flex items-center bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5 shadow-inner">
+            <svg class="h-8 w-auto" viewBox="0 0 215 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="iCall x B.TECH Logo">
+              <!-- iCall Emblem -->
+              <rect x="2" y="6" width="32" height="32" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5"/>
+              <path d="M12 18C12 14.6863 14.6863 12 18 12C21.3137 12 24 14.6863 24 18V23C24 24.6569 22.6569 26 21 26H19" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="12" cy="21" r="2.5" fill="#38BDF8"/>
+              <circle cx="24" cy="21" r="2.5" fill="#38BDF8"/>
+              <text x="41" y="27" fill="#F8FAFC" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="16" letter-spacing="-0.3">iCall</text>
+              
+              <!-- Multiplier Cross -->
+              <text x="83" y="26" fill="#64748B" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="15">×</text>
+              
+              <!-- B.TECH Badge -->
+              <rect x="100" y="7" width="110" height="30" rx="7" fill="#FF6B00"/>
+              <circle cx="114" cy="22" r="4" fill="#0F172A"/>
+              <text x="123" y="27" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="900" font-size="16" letter-spacing="0.4">B.TECH</text>
+            </svg>
+          </div>
+
+          <div class="hidden sm:block border-r border-slate-700 pr-3">
+            <div class="flex items-center gap-2">
+              <span class="text-sm sm:text-base font-extrabold tracking-tight text-white">مركز التحديثات التشغيلية</span>
+              <span class="ltr-inline text-[11px] font-bold uppercase tracking-wider bg-orange-500/20 text-orange-300 border border-orange-500/30 px-2 py-0.5 rounded-full">OPS HUB</span>
+            </div>
+            <p class="text-xs text-slate-400">بوابة التعليمات والسكريبتات اللحظية — <span class="ltr-inline">Sales • Chat • Maintenance</span></p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Auth Status, Admin Controls & Mode Switcher -->
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+          
+          <!-- Signed-Out: Google Admin Sign-In Button -->
+          <button id="btnAdminLogin" type="button" onclick="signInAdmin()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+            <span>دخول المشرفين</span>
+          </button>
+
+          <!-- Signed-In Verified Admin Controls -->
+          <div id="adminControlsGroup" class="hidden items-center gap-2 flex-wrap">
+            <!-- Admin Email Pill -->
+            <span id="adminEmailBadge" class="ltr-inline hidden xl:inline-flex items-center gap-1.5 text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span id="adminEmailText"></span>
+            </span>
+
+            <!-- Agent vs Publisher Mode Switch -->
+            <div class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700" role="group" aria-label="Workspace Mode">
+              <button id="btnAgentMode" type="button" onclick="setMode('agent')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm cursor-pointer">
+                <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                <span>وضع الإيجنت</span>
+              </button>
+              <button id="btnPublisherMode" type="button" onclick="setMode('publisher')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white cursor-pointer">
+                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+                <span>وضع النشر</span>
+              </button>
+            </div>
+
+            <!-- Manage Admins Modal Button -->
+            <button type="button" onclick="openAdminsModal()" class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer" title="إضافة أو إزالة المشرفين">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+              <span class="hidden md:inline">إدارة المشرفين</span>
+            </button>
+
+            <!-- Publish New Update CTA -->
+            <button id="btnOpenPublisher" type="button" onclick="openEditorModal()" class="hidden bg-[#FF6B00] hover:bg-[#E05A00] active:scale-[0.99] text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-md shadow-orange-600/25 transition-all flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+              <span>نشر تحديث</span>
+            </button>
+
+            <!-- Sign Out Button -->
+            <button type="button" onclick="signOutUser()" class="bg-red-950/60 hover:bg-red-900/80 text-red-300 border border-red-800/70 font-bold text-xs px-3 py-2 rounded-xl transition-colors cursor-pointer" title="تسجيل الخروج">
+              خروج
+            </button>
+          </div>
+
+          <!-- Signed-In Unauthorized User Notice -->
+          <div id="unauthorizedUserGroup" class="hidden items-center gap-2 bg-red-950/70 border border-red-800/80 px-3 py-1.5 rounded-xl">
+            <span class="text-xs font-bold text-red-200">حساب غير مصرح له بالنشر (<span id="unauthEmailText" class="ltr-inline"></span>)</span>
+            <button type="button" onclick="signOutUser()" class="bg-red-800 hover:bg-red-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg cursor-pointer">خروج</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- LOB Selector Tabs (All / Sales / Chat / Maintenance) -->
+      <div class="flex items-center justify-between gap-2 pb-3 pt-1 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-2" role="tablist" aria-label="Lines of Business">
+          <button type="button" data-lob="ALL" onclick="selectLOB('ALL')" class="lob-tab group flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all whitespace-nowrap cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span>الكل <span class="ltr-inline opacity-80 font-semibold">(All LOBs)</span></span>
+            <span id="count-ALL" class="ltr-inline text-[11px] px-1.5 py-0.5 rounded-md bg-slate-700/70 text-slate-200">0</span>
+          </button>
+
+          <button type="button" data-lob="Sales" onclick="selectLOB('Sales')" class="lob-tab group flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all whitespace-nowrap cursor-pointer">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#FF6B00]"></span>
+            <span>المبيعات <span class="ltr-inline opacity-85 font-semibold">(Sales)</span></span>
+            <span id="count-Sales" class="ltr-inline text-[11px] px-1.5 py-0.5 rounded-md bg-orange-500/20 text-orange-300">0</span>
+          </button>
+
+          <button type="button" data-lob="Chat" onclick="selectLOB('Chat')" class="lob-tab group flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all whitespace-nowrap cursor-pointer">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+            <span>الشات والمحادثات <span class="ltr-inline opacity-85 font-semibold">(Chat)</span></span>
+            <span id="count-Chat" class="ltr-inline text-[11px] px-1.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300">0</span>
+          </button>
+
+          <button type="button" data-lob="Maintenance" onclick="selectLOB('Maintenance')" class="lob-tab group flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all whitespace-nowrap cursor-pointer">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span>الصيانة <span class="ltr-inline opacity-85 font-semibold">(Maintenance)</span></span>
+            <span id="count-Maintenance" class="ltr-inline text-[11px] px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300">0</span>
+          </button>
+        </div>
+
+        <!-- Live Cloud Sync Indicator -->
+        <div class="hidden lg:flex items-center gap-3 text-xs text-slate-400 shrink-0">
+          <span id="cloudSyncBadge" class="flex items-center gap-1.5 bg-slate-800/80 border border-slate-700/80 px-2.5 py-1 rounded-lg">
+            <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="cloudSyncText">جاري الاتصال بالسحابة...</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Publisher Mode Banner (Shown only in Publisher Mode for Verified Admins) -->
+    <section id="publisherBanner" class="hidden bg-gradient-to-l from-slate-900 via-slate-800 to-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-slate-700 shadow-md">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-orange-500/20 border border-orange-500/40 flex items-center justify-center shrink-0 text-orange-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46"/></svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base sm:text-lg font-extrabold text-white">وضع النشر المباشر (Live Cloud Publisher)</h2>
+              <span class="text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">مزامنة فورية لجميع الإيجنتس</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">أي تحديث تنشره أو تعدّله هنا يظهر فوراً على شاشات <strong class="text-orange-300">Sales</strong> و <strong class="text-sky-300">Chat</strong> و <strong class="text-emerald-300">Maintenance</strong> بدون الحاجة لإعادة تحميل الصفحة.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button type="button" onclick="openAdminsModal()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-600 transition-all flex items-center gap-1.5 cursor-pointer">
+            <span>👥 إدارة المشرفين</span>
+          </button>
+          <button type="button" onclick="openEditorModal()" class="bg-[#FF6B00] hover:bg-[#E05A00] text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-orange-600/20 transition-all flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            <span>إضافة تحديث LOB</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI / Operational Pulse Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Operational Metrics">
+      <!-- Card 1: Active Updates for Selected View -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-500">التحديثات النشطة بالقسم</span>
+          <span class="w-8 h-8 rounded-xl bg-orange-50 text-[#FF6B00] flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline justify-between">
+          <p id="kpiActiveCount" class="ltr-inline text-2xl sm:text-3xl font-extrabold text-slate-900">0</p>
+          <span id="kpiLobLabel" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">كل الأقسام</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Urgent Alerts -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-500">تنبيهات عاجلة <span class="ltr-inline">(Urgent)</span></span>
+          <span class="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline justify-between">
+          <p id="kpiUrgentCount" class="ltr-inline text-2xl sm:text-3xl font-extrabold text-red-600">0</p>
+          <span class="text-[11px] font-semibold text-slate-500">أولوية قصوى للشيفت</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Agent Acknowledgment Rate -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-500">نسبة الاطلاع <span class="ltr-inline">(Ack Rate)</span></span>
+          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline justify-between mb-1.5">
+            <p id="kpiAckRate" class="ltr-inline text-2xl sm:text-3xl font-extrabold text-emerald-600">0%</p>
+            <span id="kpiAckFraction" class="ltr-inline text-[11px] font-bold text-slate-500">0/0</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="kpiAckBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Last Updated Timestamp -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-500">آخر تحديث منشور</span>
+          <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <p id="kpiLastUpdated" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">الآن</p>
+          <p class="text-[11px] text-slate-500 mt-0.5 truncate">توقيت القاهرة <span class="ltr-inline">(EET • iCall Ops)</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Controls Bar -->
+    <section class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-3">
+      <div class="flex flex-col md:flex-row gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <svg class="w-5 h-5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input id="searchInput" type="text" oninput="handleFilterChange()" placeholder="ابحث بالعنوان، كود العرض، MiniCash، سكريبت الشات، أو رقم التذكرة..." class="w-full bg-slate-50 hover:bg-slate-100/70 focus:bg-white text-sm text-slate-900 placeholder-slate-400 pr-11 pl-9 py-2.5 rounded-xl border border-slate-200 focus:border-[#FF6B00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all" />
+          <button id="clearSearchBtn" type="button" onclick="clearSearch()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer" title="مسح البحث">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Category Dropdown -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <select id="categoryFilter" onchange="handleFilterChange()" aria-label="تصفية حسب التصنيف" class="bg-slate-50 text-slate-800 text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#FF6B00] outline-none cursor-pointer">
+            <option value="ALL">كل التصنيفات (All Categories)</option>
+            <option value="Urgent Alert">🚨 تنبيه عاجل (Urgent Alert)</option>
+            <option value="Promo & Pricing">🏷️ عروض وأسعار (Promo & Pricing)</option>
+            <option value="SOP / Process Update">📋 تحديث إجراءات (SOP Update)</option>
+            <option value="System / Tool Outage">⚙️ حالة الأنظمة (System Status)</option>
+            <option value="Quality & Script">💬 الجودة والسكريبت (Quality & Script)</option>
+          </select>
+
+          <!-- Status Quick Pills -->
+          <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+            <button type="button" data-status="ALL" onclick="setStatusFilter('ALL')" class="status-pill px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">الكل</button>
+            <button type="button" data-status="UNREAD" onclick="setStatusFilter('UNREAD')" class="status-pill px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">غير مقروء</button>
+            <button type="button" data-status="PINNED" onclick="setStatusFilter('PINNED')" class="status-pill px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">المثبّت 📌</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Updates Feed Grid -->
+    <section aria-label="Operational Updates Feed">
+      <div id="updatesFeed" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Cards dynamically injected here -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-orange-50 text-[#FF6B00] mx-auto flex items-center justify-center mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+        </div>
+        <h3 class="text-base font-extrabold text-slate-900">لا توجد تحديثات مطابقة للفلاتر الحالية</h3>
+        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">جرّب مسح كلمات البحث أو تغيير القسم (LOB) لعرض كافة التعليمات التشغيلية المتاحة.</p>
+        <button type="button" onclick="resetFilters()" class="mt-4 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer">
+          إظهار كل التحديثات
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="flex items-center gap-2 font-semibold">
+        <span class="w-2 h-2 rounded-full bg-[#FF6B00]"></span>
+        <span>iCall Outsourcing × B.TECH Egypt — Live Call Center Operations Hub</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span>الأقسام المدعومة: <strong class="text-slate-700">Sales • Chat • Maintenance</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Create / Edit Update Modal (Publisher Drawer/Modal) -->
+  <div id="editorModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs transition-opacity" onclick="closeEditorModal()"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+      <div class="relative bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        <!-- Modal Header -->
+        <div class="bg-[#0F172A] text-white px-6 py-4 flex items-center justify-between border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-[#FF6B00] flex items-center justify-center font-black text-white text-sm">+</span>
+            <div>
+              <h3 id="modalTitle" class="text-base sm:text-lg font-extrabold">نشر تحديث تشغيلي جديد</h3>
+              <p class="text-xs text-slate-400">حدّد القسم المستهدف (Sales / Chat / Maintenance) وأضف التفاصيل أو السكريبت</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeEditorModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Modal Form -->
+        <form id="updateForm" onsubmit="saveUpdate(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+          <input type="hidden" id="editUpdateId" value="" />
+
+          <!-- Title -->
+          <div>
+            <label for="fieldTitle" class="block text-xs font-extrabold text-slate-700 mb-1.5">عنوان التحديث <span class="text-red-500">*</span></label>
+            <input id="fieldTitle" type="text" required placeholder="مثال: تفعيل عرض تقسيط MiniCash بدون فوائد لمدة 18 شهر على الأجهزة المنزلية" class="w-full bg-slate-50 focus:bg-white text-sm text-slate-900 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#FF6B00] focus:ring-2 focus:ring-orange-500/20 outline-none" />
+          </div>
+
+          <!-- Target LOBs Selection -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-extrabold text-slate-700">الأقسام المستهدفة <span class="ltr-inline">(Target LOBs)</span> <span class="text-red-500">*</span></label>
+              <button type="button" onclick="selectAllFormLOBs()" class="text-xs font-bold text-[#FF6B00] hover:underline cursor-pointer">تحديد الكل (تعميم شامل)</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-orange-400 bg-slate-50/70 cursor-pointer transition-all">
+                <input type="checkbox" name="targetLob" value="Sales" class="w-4 h-4 accent-[#FF6B00] rounded" />
+                <div>
+                  <span class="block text-xs font-extrabold text-slate-900">المبيعات <span class="ltr-inline text-orange-600">(Sales)</span></span>
+                  <span class="block text-[11px] text-slate-500">عروض، تقسيط، مخزون</span>
+                </div>
+              </label>
+
+              <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-sky-400 bg-slate-50/70 cursor-pointer transition-all">
+                <input type="checkbox" name="targetLob" value="Chat" class="w-4 h-4 accent-sky-600 rounded" />
+                <div>
+                  <span class="block text-xs font-extrabold text-slate-900">الشات <span class="ltr-inline text-sky-600">(Chat)</span></span>
+                  <span class="block text-[11px] text-slate-500">واتساب، لايف شات، سوشيال</span>
+                </div>
+              </label>
+
+              <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50/70 cursor-pointer transition-all">
+                <input type="checkbox" name="targetLob" value="Maintenance" class="w-4 h-4 accent-emerald-600 rounded" />
+                <div>
+                  <span class="block text-xs font-extrabold text-slate-900">الصيانة <span class="ltr-inline text-emerald-600">(Maintenance)</span></span>
+                  <span class="block text-[11px] text-slate-500">ضمان، زيارات فنيين، تذاكر</span>
+                </div>
+              </label>
+            </div>
+            <p id="lobErrorMsg" class="hidden text-xs font-bold text-red-600 mt-1">يرجى اختيار قسم واحد على الأقل (Sales أو Chat أو Maintenance).</p>
+          </div>
+
+          <!-- Category & Shift / Validity -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="fieldCategory" class="block text-xs font-extrabold text-slate-700 mb-1.5">التصنيف / الأولوية</label>
+              <select id="fieldCategory" class="w-full bg-slate-50 focus:bg-white text-sm font-bold text-slate-800 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#FF6B00] outline-none">
+                <option value="Urgent Alert">🚨 تنبيه عاجل (Urgent Alert)</option>
+                <option value="Promo & Pricing">🏷️ عروض وأسعار (Promo & Pricing)</option>
+                <option value="SOP / Process Update">📋 تحديث إجراءات (SOP / Process Update)</option>
+                <option value="System / Tool Outage">⚙️ حالة الأنظمة (System / Tool Outage)</option>
+                <option value="Quality & Script">💬 الجودة والسكريبت (Quality & Script)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="fieldShift" class="block text-xs font-extrabold text-slate-700 mb-1.5">نطاق السريان / الشيفت</label>
+              <input id="fieldShift" type="text" placeholder="مثال: ساري فوراً — كل الشيفتات حتى نهاية الأسبوع" value="ساري فوراً — جميع الشيفتات (All Shifts)" class="w-full bg-slate-50 focus:bg-white text-sm text-slate-900 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#FF6B00] outline-none" />
+            </div>
+          </div>
+
+          <!-- Detailed Content -->
+          <div>
+            <label for="fieldContent" class="block text-xs font-extrabold text-slate-700 mb-1.5">تفاصيل التحديث والخطوات المطلوبة من الإيجنت <span class="text-red-500">*</span></label>
+            <textarea id="fieldContent" rows="4" required placeholder="اكتب النقاط الأساسية بوضوح (كل نقطة في سطر جديد)..." class="w-full bg-slate-50 focus:bg-white text-sm text-slate-900 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#FF6B00] focus:ring-2 focus:ring-orange-500/20 outline-none"></textarea>
+          </div>
+
+          <!-- Optional Script / Quick-Copy Macro -->
+          <div>
+            <label for="fieldScript" class="block text-xs font-extrabold text-slate-700 mb-1">سكريبت مقترح أو قالب رد جاهز للنسخ <span class="text-slate-400 font-normal">(اختياري — مفيد جداً لـ Chat & Sales)</span></label>
+            <textarea id="fieldScript" rows="2" placeholder="مثال: أهلاً بحضرتك في بي تك! يسعدني أساعدك في تفعيل تقسيط ميني كاش..." class="w-full bg-orange-50/40 focus:bg-white text-sm text-slate-900 px-3.5 py-2 rounded-xl border border-orange-200/80 focus:border-[#FF6B00] outline-none"></textarea>
+          </div>
+
+          <!-- Publisher Name & Pin Toggle -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center pt-1">
+            <div>
+              <label for="fieldAuthor" class="block text-xs font-extrabold text-slate-700 mb-1">اسم الناشر / الدور الوظيفي</label>
+              <input id="fieldAuthor" type="text" value="Mahmoud Ezz — Ops Admin (iCall)" class="w-full bg-slate-50 text-xs font-bold text-slate-800 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#FF6B00] outline-none" />
+            </div>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 cursor-pointer mt-4 sm:mt-5">
+              <input id="fieldPinned" type="checkbox" class="w-4 h-4 accent-amber-600 rounded" />
+              <span class="text-xs font-extrabold text-amber-900">📌 تثبيت في أعلى القائمة (Pin to Top)</span>
+            </label>
+          </div>
+
+          <!-- Modal Actions -->
+          <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+            <button type="button" onclick="closeEditorModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+              إلغاء
+            </button>
+            <button id="btnSubmitUpdate" type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#FF6B00] hover:bg-[#E05A00] text-white shadow-md shadow-orange-600/20 transition-all cursor-pointer">
+              حفظ ونشر على السحابة
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Admins Modal (Add / Remove Authorized Google Emails) -->
+  <div id="adminsModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="adminsModalTitle">
+    <div class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs transition-opacity" onclick="closeAdminsModal()"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+      <div class="relative bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        <!-- Header -->
+        <div class="bg-[#0F172A] text-white px-6 py-4 flex items-center justify-between border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+            </span>
+            <div>
+              <h3 id="adminsModalTitle" class="text-base font-extrabold">إدارة صلاحيات المشرفين (Admins)</h3>
+              <p class="text-xs text-slate-400">أضف أو احذف حسابات Google المسموح لها بالنشر والتعديل</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeAdminsModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <!-- Add Admin Form -->
+          <form onsubmit="addAdminEmail(event)" class="space-y-2">
+            <label for="newAdminEmailInput" class="block text-xs font-extrabold text-slate-700">إضافة بريد إلكتروني جديد (Google Account)</label>
+            <div class="flex gap-2">
+              <input id="newAdminEmailInput" type="email" required placeholder="colleague.name@icall.com.eg" class="ltr-inline flex-1 bg-slate-50 focus:bg-white text-sm text-slate-900 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#FF6B00] focus:ring-2 focus:ring-orange-500/20 outline-none" />
+              <button type="submit" class="bg-[#FF6B00] hover:bg-[#E05A00] text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition-all shrink-0 cursor-pointer">
+                + إضافة
+              </button>
+            </div>
+          </form>
+
+          <!-- Admins List -->
+          <div>
+            <h4 class="text-xs font-extrabold text-slate-500 mb-2.5">قائمة المشرفين المصرح لهم حالياً:</h4>
+            <div id="adminsListContainer" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+              <!-- Dynamically rendered -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Firebase v10 Modular SDK & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Your Firebase Project Configuration (iCall x BTECH Hub)
+    const firebaseConfig = {
+      apiKey: "AIzaSyCe6Wk0BnrU_ck1f9kDTpc5JJRY7bpUvUQ",
+      authDomain: "icall-x-btech-hub.firebaseapp.com",
+      projectId: "icall-x-btech-hub",
+      storageBucket: "icall-x-btech-hub.firebasestorage.app",
+      messagingSenderId: "881855373007",
+      appId: "1:881855373007:web:ec6137cd4fc24807e2a1ba",
+      measurementId: "G-BGNCXQ109E"
+    };
+
+    // Primary Super Admin Email (Always has full admin & admin-management privileges)
+    const SUPER_ADMIN_EMAIL = "mahmoud.ezz@icall.com.eg";
+
+    // Initialize Firebase Services
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+    const ACK_STORAGE_KEY = 'icall_btech_ops_hub_acks_v2';
+
+    // Sample starter updates (Admins can load these with 1 click if database is empty)
+    const STARTER_UPDATES = [
+      {
+        title: 'تفعيل عرض تقسيط MiniCash 0% فوائد و0% مصاريف إدارية لمدة 18 شهر',
+        lobs: ['Sales', 'Chat'],
+        category: 'Promo & Pricing',
+        shift: 'ساري من اليوم وحتى الخميس 11:59 م',
+        content: [
+          'العرض ساري على جميع الشاشات الـ Smart والأجهزة المنزلية الكبيرة المختارة بحد أدنى للفاتورة 8,000 جنيه.',
+          'يجب التأكيد على العميل أن العرض متاح لعملاء MiniCash المفعلين أو التقديم الفوري بالبطاقة الشخصية.',
+          'كود الحملة على سيستم المبيعات (POS/CRM): BTECH_MC18_ZERO.',
+          'في حالة استفسار العميل عبر الشات، يتم إرسال رابط الحاسبة التقديرية قبل تحويله لمكالمة إغلاق البيع.'
+        ],
+        script: 'أهلاً بحضرتك في بي تك! تقدر دلوقتي تقسّط جهازك على 18 شهر بدون فوائد وبدون مصاريف إدارية مع ميني كاش. تحب أراجع مع حضرتك الموديلات المتاحة في العرض أو حدك الائتماني؟',
+        author: 'Mahmoud Ezz — Ops Admin (iCall)',
+        pinned: true,
+        ackCount: 1,
+        totalAgents: 48
+      },
+      {
+        title: 'تنبيه عاجل: تحديث قاعدة جدولة زيارات صيانة التكييفات والضمان (B.TECH Care)',
+        lobs: ['Maintenance'],
+        category: 'Urgent Alert',
+        shift: 'تطبيق فوري — جميع شيفتات الصيانة',
+        content: [
+          'تم تقليص نافذة انتظار زيارة الفني (SLA Window) داخل القاهرة الكبرى والجيزة والإسكندرية إلى 48 ساعة عمل بدلاً من 72 ساعة.',
+          'إلزامي تسجيل الرقم التسلسلي (Serial Number) وصورة الفاتورة أو شهادة الضمان في حقل Attachments قبل إغلاق التذكرة.',
+          'الأعطال المصنفة كـ "توقف كامل للثلاجة أو الديب فريزر" تأخذ أولوية High Priority وتُصعّد تلقائياً لقسم Dispatch.'
+        ],
+        script: 'تم تسجيل طلب الصيانة الخاص بحضرتك بنجاح برقم تذكرة المتابعة، وهيتواصل مع حضرتك مهندس الصيانة لتأكيد ميعاد الزيارة خلال 48 ساعة عمل كحد أقصى.',
+        author: 'Maintenance Ops Desk — B.TECH Care',
+        pinned: true,
+        ackCount: 1,
+        totalAgents: 32
+      },
+      {
+        title: 'تحديث SLA الرد الأول (FRT) وقوالب WhatsApp Business & Live Chat',
+        lobs: ['Chat'],
+        category: 'Quality & Script',
+        shift: 'ساري فوراً — فريق الديجيتال والشات',
+        content: [
+          'المستهدف الجديد لزمن الرد الأول (First Response Time) هو أقل من 40 ثانية على Live Chat وأقل من 60 ثانية على WhatsApp.',
+          'ممنوع إغلاق المحادثة تلقائياً قبل إرسال رسالة المتابعة (Nudge) بعد دقيقتين من عدم رد العميل.',
+          'استخدام التاج الموحد [ORDER-TRACK-26] عند استعلام العميل عن شحنة قيد التوصيل مع مشاركة رقم بوليصة الشحن.'
+        ],
+        script: 'أهلاً بحضرتك في خدمة عملاء B.TECH الرقمية 👋 يسعدني جداً مساعدتك النهاردة. ممكن تشاركني رقم الطلب أو رقم الموبايل المسجل؟',
+        author: 'Digital & Chat QA Lead — iCall',
+        pinned: false,
+        ackCount: 1,
+        totalAgents: 40
+      }
+    ];
+
+    // Application State
+    let state = {
+      currentUser: null,
+      isAdmin: false,
+      dynamicAdmins: [], // [{ email, addedBy, addedAt }]
+      unsubscribeAdmins: null,
+      mode: 'agent', // 'agent' | 'publisher'
+      selectedLOB: 'ALL',
+      categoryFilter: 'ALL',
+      statusFilter: 'ALL',
+      searchQuery: '',
+      updates: [],
+      isLoadingCloud: true,
+      ackedIds: new Set(),
+      pendingDeleteId: null
+    };
+
+    const LOB_META = {
+      Sales: {
+        ar: 'المبيعات',
+        en: 'Sales',
+        badgeClass: 'bg-orange-50 text-[#E05A00] border-orange-200',
+        dotClass: 'bg-[#FF6B00]'
+      },
+      Chat: {
+        ar: 'الشات',
+        en: 'Chat',
+        badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
+        dotClass: 'bg-sky-500'
+      },
+      Maintenance: {
+        ar: 'الصيانة',
+        en: 'Maintenance',
+        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        dotClass: 'bg-emerald-500'
+      }
+    };
+
+    const CATEGORY_META = {
+      'Urgent Alert': {
+        label: '🚨 تنبيه عاجل',
+        badgeClass: 'bg-red-50 text-red-700 border-red-200',
+        borderAccent: 'border-r-4 border-r-red-500'
+      },
+      'Promo & Pricing': {
+        label: '🏷️ عروض وأسعار',
+        badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+        borderAccent: 'border-r-4 border-r-[#FF6B00]'
+      },
+      'SOP / Process Update': {
+        label: '📋 تحديث إجراءات',
+        badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        borderAccent: 'border-r-4 border-r-indigo-500'
+      },
+      'System / Tool Outage': {
+        label: '⚙️ حالة الأنظمة',
+        badgeClass: 'bg-slate-100 text-slate-800 border-slate-300',
+        borderAccent: 'border-r-4 border-r-slate-600'
+      },
+      'Quality & Script': {
+        label: '💬 الجودة والسكريبت',
+        badgeClass: 'bg-teal-50 text-teal-700 border-teal-200',
+        borderAccent: 'border-r-4 border-r-teal-500'
+      }
+    };
+
+    function formatArabicRelativeTime(tsMillis) {
+      if (!tsMillis) return 'الآن';
+      const diffSec = Math.max(0, Math.floor((Date.now() - tsMillis) / 1000));
+      if (diffSec < 60) return 'الآن';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `منذ ${diffMin} دقيقة`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `منذ ${diffHr} ساعة`;
+      const diffDays = Math.floor(diffHr / 24);
+      return `منذ ${diffDays} يوم`;
+    }
+
+    function loadAcksFromStorage() {
+      try {
+        const saved = localStorage.getItem(ACK_STORAGE_KEY);
+        if (saved) state.ackedIds = new Set(JSON.parse(saved));
+      } catch (err) {
+        console.error('Ack storage read error:', err);
+      }
+    }
+
+    function saveAcksToStorage() {
+      try {
+        localStorage.setItem(ACK_STORAGE_KEY, JSON.stringify(Array.from(state.ackedIds)));
+      } catch (err) {
+        console.error('Ack storage save error:', err);
+      }
+    }
+
+    function setCloudSyncStatus(status, text) {
+      const dot = document.getElementById('cloudSyncDot');
+      const label = document.getElementById('cloudSyncText');
+      if (!dot || !label) return;
+      label.textContent = text;
+      if (status === 'live') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+      } else if (status === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-red-500';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      }
+    }
+
+    // Subscribe to Real-Time Firestore Updates Collection
+    function subscribeToUpdates() {
+      const updatesRef = collection(db, 'updates');
+      const q = query(updatesRef, orderBy('createdAt', 'desc'));
+
+      onSnapshot(
+        q,
+        (snapshot) => {
+          state.isLoadingCloud = false;
+          state.updates = snapshot.docs.map((docSnap) => {
+            const data = docSnap.data();
+            const createdMillis = data.createdAt?.toMillis ? data.createdAt.toMillis() : (data.createdAtClient || Date.now());
+            return {
+              id: docSnap.id,
+              title: data.title || '',
+              lobs: Array.isArray(data.lobs) ? data.lobs : ['Sales'],
+              category: data.category || 'SOP / Process Update',
+              shift: data.shift || 'ساري فوراً',
+              content: Array.isArray(data.content) ? data.content : [],
+              script: data.script || '',
+              author: data.author || 'Ops Admin',
+              pinned: !!data.pinned,
+              ackCount: typeof data.ackCount === 'number' ? data.ackCount : 1,
+              totalAgents: typeof data.totalAgents === 'number' ? data.totalAgents : 45,
+              createdAt: createdMillis,
+              timestamp: formatArabicRelativeTime(createdMillis)
+            };
+          });
+          setCloudSyncStatus('live', 'مزامنة سحابية مباشرة (Live)');
+          renderAll();
+        },
+        (error) => {
+          console.error('Firestore updates listener error:', error);
+          state.isLoadingCloud = false;
+          setCloudSyncStatus('error', 'تعذر الاتصال بقاعدة البيانات');
+          renderAll();
+        }
+      );
+    }
+
+    // Subscribe to Dynamic Admins List when signed in
+    function subscribeToAdmins(userEmailLower) {
+      if (state.unsubscribeAdmins) {
+        state.unsubscribeAdmins();
+        state.unsubscribeAdmins = null;
+      }
+
+      const adminsRef = collection(db, 'admins');
+      state.unsubscribeAdmins = onSnapshot(
+        adminsRef,
+        (snapshot) => {
+          state.dynamicAdmins = snapshot.docs.map((docSnap) => ({
+            email: docSnap.id.toLowerCase(),
+            ...docSnap.data()
+          }));
+          evaluateAdminStatus(userEmailLower);
+          renderAdminsList();
+        },
+        (err) => {
+          // Non-admins will receive permission-denied on /admins per Firestore rules, which is expected
+          console.warn('Admin list access restricted:', err.code);
+          state.dynamicAdmins = [];
+          evaluateAdminStatus(userEmailLower);
+        }
+      );
+    }
+
+    function evaluateAdminStatus(userEmailLower) {
+      const isSuper = userEmailLower === SUPER_ADMIN_EMAIL.toLowerCase();
+      const isListed = state.dynamicAdmins.some((a) => a.email === userEmailLower);
+      state.isAdmin = isSuper || isListed;
+
+      if (!state.isAdmin && state.mode === 'publisher') {
+        state.mode = 'agent';
+      }
+      updateAuthAndModeUI();
+      renderFeed();
+    }
+
+    // Firebase Authentication Listener
+    onAuthStateChanged(auth, (user) => {
+      state.currentUser = user;
+      if (user && user.email) {
+        const emailLower = user.email.toLowerCase();
+        // Optimistically grant immediately if Super Admin, and also listen to dynamic list
+        if (emailLower === SUPER_ADMIN_EMAIL.toLowerCase()) {
+          state.isAdmin = true;
+          updateAuthAndModeUI();
+        }
+        subscribeToAdmins(emailLower);
+      } else {
+        if (state.unsubscribeAdmins) {
+          state.unsubscribeAdmins();
+          state.unsubscribeAdmins = null;
+        }
+        state.isAdmin = false;
+        state.dynamicAdmins = [];
+        state.mode = 'agent';
+        updateAuthAndModeUI();
+        renderFeed();
+      }
+    });
+
+    function updateAuthAndModeUI() {
+      const btnLogin = document.getElementById('btnAdminLogin');
+      const adminGroup = document.getElementById('adminControlsGroup');
+      const unauthGroup = document.getElementById('unauthorizedUserGroup');
+      const adminEmailText = document.getElementById('adminEmailText');
+      const unauthEmailText = document.getElementById('unauthEmailText');
+
+      if (!state.currentUser) {
+        btnLogin.classList.remove('hidden');
+        adminGroup.classList.add('hidden');
+        adminGroup.classList.remove('flex');
+        unauthGroup.classList.add('hidden');
+        unauthGroup.classList.remove('flex');
+      } else if (state.isAdmin) {
+        btnLogin.classList.add('hidden');
+        unauthGroup.classList.add('hidden');
+        unauthGroup.classList.remove('flex');
+        adminGroup.classList.remove('hidden');
+        adminGroup.classList.add('flex');
+        adminEmailText.textContent = state.currentUser.email;
+      } else {
+        btnLogin.classList.add('hidden');
+        adminGroup.classList.add('hidden');
+        adminGroup.classList.remove('flex');
+        unauthGroup.classList.remove('hidden');
+        unauthGroup.classList.add('flex');
+        unauthEmailText.textContent = state.currentUser.email;
+      }
+
+      // Update Agent vs Publisher mode buttons
+      const btnAgent = document.getElementById('btnAgentMode');
+      const btnPub = document.getElementById('btnPublisherMode');
+      const btnOpenPub = document.getElementById('btnOpenPublisher');
+      const pubBanner = document.getElementById('publisherBanner');
+
+      if (state.isAdmin && state.mode === 'publisher') {
+        btnPub.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-[#FF6B00] text-white shadow-sm cursor-pointer';
+        btnAgent.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white cursor-pointer';
+        btnOpenPub.classList.remove('hidden');
+        pubBanner.classList.remove('hidden');
+      } else {
+        btnAgent.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm cursor-pointer';
+        btnPub.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white cursor-pointer';
+        btnOpenPub.classList.add('hidden');
+        pubBanner.classList.add('hidden');
+      }
+    }
+
+    // Auth Actions
+    window.signInAdmin = async function () {
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const emailLower = (result.user.email || '').toLowerCase();
+        showToast(`تم تسجيل الدخول: ${result.user.email}`, 'success');
+        if (emailLower === SUPER_ADMIN_EMAIL.toLowerCase()) {
+          state.isAdmin = true;
+          state.mode = 'publisher';
+          updateAuthAndModeUI();
+          renderFeed();
+        }
+      } catch (error) {
+        console.error('Sign-in error:', error);
+        showToast('تعذر إتمام تسجيل الدخول بحساب Google. تأكد من السماح بالنوافذ المنبثقة.', 'error');
+      }
+    };
+
+    window.signOutUser = async function () {
+      try {
+        await signOut(auth);
+        showToast('تم تسجيل الخروج بنجاح', 'info');
+      } catch (error) {
+        console.error('Sign-out error:', error);
+      }
+    };
+
+    window.setMode = function (newMode) {
+      if (newMode === 'publisher' && !state.isAdmin) {
+        showToast('وضع النشر متاح للمشرفين المصرح لهم فقط', 'error');
+        return;
+      }
+      state.mode = newMode;
+      state.pendingDeleteId = null;
+      updateAuthAndModeUI();
+      renderFeed();
+    };
+
+    // Manage Admins Modal Functions
+    window.openAdminsModal = function () {
+      if (!state.isAdmin) return;
+      renderAdminsList();
+      document.getElementById('adminsModal').classList.remove('hidden');
+    };
+
+    window.closeAdminsModal = function () {
+      document.getElementById('adminsModal').classList.add('hidden');
+    };
+
+    function renderAdminsList() {
+      const container = document.getElementById('adminsListContainer');
+      if (!container) return;
+
+      const superLower = SUPER_ADMIN_EMAIL.toLowerCase();
+      const extraAdmins = state.dynamicAdmins.filter((a) => a.email !== superLower);
+
+      let html = `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-orange-50/80 border border-orange-200">
+          <div class="min-w-0">
+            <p class="ltr-inline text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHTML(superLower)}</p>
+            <p class="text-[11px] font-bold text-[#E05A00]">المشرف الرئيسي (Super Admin — محمي)</p>
+          </div>
+          <span class="text-[11px] font-extrabold bg-white text-[#FF6B00] border border-orange-200 px-2.5 py-1 rounded-lg shrink-0">أساسي</span>
+        </div>
+      `;
+
+      extraAdmins.forEach((admin) => {
+        html += `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="min-w-0">
+              <p class="ltr-inline text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHTML(admin.email)}</p>
+              <p class="text-[11px] text-slate-500">أضيف بواسطة: <span class="ltr-inline">${escapeHTML(admin.addedBy || superLower)}</span></p>
+            </div>
+            <button type="button" onclick="removeAdminEmail('${escapeHTML(admin.email)}')" class="text-xs font-extrabold bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 px-3 py-1.5 rounded-lg transition-colors shrink-0 cursor-pointer">
+              إزالة
+            </button>
+          </div>
+        `;
+      });
+
+      if (extraAdmins.length === 0) {
+        html += `
+          <p class="text-xs text-slate-400 text-center py-3">لم يتم إضافة مشرفين إضافيين بعد. يمكنك إضافة أي بريد Google من الحقل أعلاه.</p>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    window.addAdminEmail = async function (event) {
+      event.preventDefault();
+      if (!state.isAdmin) return;
+
+      const input = document.getElementById('newAdminEmailInput');
+      const email = input.value.trim().toLowerCase();
+      if (!email || !email.includes('@')) return;
+
+      if (email === SUPER_ADMIN_EMAIL.toLowerCase()) {
+        showToast('هذا الحساب مسجل بالفعل كمشرف رئيسي', 'info');
+        input.value = '';
+        return;
+      }
+
+      try {
+        await setDoc(doc(db, 'admins', email), {
+          email: email,
+          addedBy: state.currentUser?.email || SUPER_ADMIN_EMAIL,
+          addedAt: serverTimestamp()
+        });
+        input.value = '';
+        showToast(`تم منح صلاحية المشرف لـ ${email} ✓`, 'success');
+      } catch (error) {
+        console.error('Add admin error:', error);
+        showToast('حدث خطأ أثناء إضافة المشرف. تأكد من نشر قواعد Firestore.', 'error');
+      }
+    };
+
+    window.removeAdminEmail = async function (email) {
+      if (!state.isAdmin) return;
+      if (email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase()) return;
+
+      try {
+        await deleteDoc(doc(db, 'admins', email.toLowerCase()));
+        showToast(`تمت إزالة صلاحية المشرف من ${email}`, 'info');
+      } catch (error) {
+        console.error('Remove admin error:', error);
+        showToast('تعذر إزالة المشرف حالياً', 'error');
+      }
+    };
+
+    // Seed Starter Updates (Available to Admins when feed is empty)
+    window.seedStarterUpdates = async function () {
+      if (!state.isAdmin) return;
+      try {
+        for (let i = 0; i < STARTER_UPDATES.length; i++) {
+          const item = STARTER_UPDATES[i];
+          await addDoc(collection(db, 'updates'), {
+            ...item,
+            createdAt: serverTimestamp(),
+            createdAtClient: Date.now() - i * 60000
+          });
+        }
+        showToast('تم نشر التحديثات الافتراضية بنجاح 🚀', 'success');
+      } catch (error) {
+        console.error('Seed error:', error);
+        showToast('تعذر نشر التحديثات الافتراضية', 'error');
+      }
+    };
+
+    // LOB & Filters Logic
+    window.selectLOB = function (lob) {
+      state.selectedLOB = lob;
+      updateLOBTabStyles();
+      renderAll();
+    };
+
+    function updateLOBTabStyles() {
+      document.querySelectorAll('.lob-tab').forEach((btn) => {
+        const lob = btn.getAttribute('data-lob');
+        const isActive = lob === state.selectedLOB;
+        if (isActive) {
+          btn.className = 'lob-tab group flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border border-[#FF6B00] bg-white text-slate-900 shadow-sm transition-all whitespace-nowrap cursor-pointer';
+        } else {
+          btn.className = 'lob-tab group flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-700/80 bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-white transition-all whitespace-nowrap cursor-pointer';
+        }
+      });
+    }
+
+    window.setStatusFilter = function (status) {
+      state.statusFilter = status;
+      updateStatusPillStyles();
+      renderFeed();
+    };
+
+    function updateStatusPillStyles() {
+      document.querySelectorAll('.status-pill').forEach((btn) => {
+        const st = btn.getAttribute('data-status');
+        if (st === state.statusFilter) {
+          btn.className = 'status-pill px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-900 text-white shadow-xs transition-all cursor-pointer';
+        } else {
+          btn.className = 'status-pill px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+        }
+      });
+    }
+
+    window.handleFilterChange = function () {
+      const searchEl = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      state.searchQuery = searchEl.value.trim().toLowerCase();
+      state.categoryFilter = document.getElementById('categoryFilter').value;
+
+      if (state.searchQuery.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderFeed();
+    };
+
+    window.clearSearch = function () {
+      document.getElementById('searchInput').value = '';
+      window.handleFilterChange();
+    };
+
+    window.resetFilters = function () {
+      state.selectedLOB = 'ALL';
+      state.categoryFilter = 'ALL';
+      state.statusFilter = 'ALL';
+      state.searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('categoryFilter').value = 'ALL';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      updateLOBTabStyles();
+      updateStatusPillStyles();
+      renderAll();
+    };
+
+    function getFilteredUpdates() {
+      return state.updates
+        .filter((item) => {
+          if (state.selectedLOB !== 'ALL' && !item.lobs.includes(state.selectedLOB)) return false;
+          if (state.categoryFilter !== 'ALL' && item.category !== state.categoryFilter) return false;
+          if (state.statusFilter === 'UNREAD' && state.ackedIds.has(item.id)) return false;
+          if (state.statusFilter === 'PINNED' && !item.pinned) return false;
+          if (state.searchQuery) {
+            const haystack = [
+              item.title,
+              item.category,
+              item.shift,
+              item.author,
+              item.script || '',
+              ...(item.content || []),
+              ...(item.lobs || [])
+            ].join(' ').toLowerCase();
+            if (!haystack.includes(state.searchQuery)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+    }
+
+    function renderAll() {
+      updateCountsAndKPIs();
+      renderFeed();
+    }
+
+    function updateCountsAndKPIs() {
+      document.getElementById('count-ALL').textContent = state.updates.length;
+      document.getElementById('count-Sales').textContent = state.updates.filter((u) => u.lobs.includes('Sales')).length;
+      document.getElementById('count-Chat').textContent = state.updates.filter((u) => u.lobs.includes('Chat')).length;
+      document.getElementById('count-Maintenance').textContent = state.updates.filter((u) => u.lobs.includes('Maintenance')).length;
+
+      const scoped = state.selectedLOB === 'ALL'
+        ? state.updates
+        : state.updates.filter((u) => u.lobs.includes(state.selectedLOB));
+
+      const urgentCount = scoped.filter((u) => u.category === 'Urgent Alert').length;
+      const ackedInScope = scoped.filter((u) => state.ackedIds.has(u.id)).length;
+      const rate = scoped.length > 0 ? Math.round((ackedInScope / scoped.length) * 100) : 100;
+
+      document.getElementById('kpiActiveCount').textContent = scoped.length;
+      document.getElementById('kpiLobLabel').textContent = state.selectedLOB === 'ALL'
+        ? 'كل الأقسام (All)'
+        : `${LOB_META[state.selectedLOB].ar} (${state.selectedLOB})`;
+
+      document.getElementById('kpiUrgentCount').textContent = urgentCount;
+      document.getElementById('kpiAckRate').textContent = `${rate}%`;
+      document.getElementById('kpiAckFraction').textContent = `${ackedInScope}/${scoped.length}`;
+      document.getElementById('kpiAckBar').style.width = `${rate}%`;
+
+      if (scoped.length > 0) {
+        const latest = [...scoped].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
+        document.getElementById('kpiLastUpdated').textContent = latest.timestamp || 'الآن';
+      } else {
+        document.getElementById('kpiLastUpdated').textContent = '—';
+      }
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function renderFeed() {
+      const feedEl = document.getElementById('updatesFeed');
+      const emptyEl = document.getElementById('emptyState');
+
+      if (state.isLoadingCloud) {
+        emptyEl.classList.add('hidden');
+        feedEl.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <div class="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+            <p class="text-sm font-bold text-slate-700">جاري تحميل التحديثات المباشرة من السحابة...</p>
+          </div>
+        `;
+        return;
+      }
+
+      const items = getFilteredUpdates();
+
+      if (items.length === 0) {
+        feedEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+
+        // Enhance empty state if database itself has 0 updates
+        if (state.updates.length === 0) {
+          emptyEl.innerHTML = `
+            <div class="w-14 h-14 rounded-2xl bg-orange-50 text-[#FF6B00] mx-auto flex items-center justify-center mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900">لا توجد تحديثات منشورة بعد على قاعدة البيانات</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+              ${state.isAdmin
+                ? 'بصفتك مشرفاً، يمكنك نشر أول تحديث الآن أو تحميل 3 نماذج تجريبية جاهزة لـ Sales و Chat و Maintenance.'
+                : 'بانتظار قيام فريق العمليات بنشر التحديثات. ستظهر هنا تلقائياً فور نشرها.'}
+            </p>
+            ${state.isAdmin ? `
+              <div class="mt-4 flex items-center justify-center gap-2.5 flex-wrap">
+                <button type="button" onclick="openEditorModal()" class="bg-[#FF6B00] hover:bg-[#E05A00] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-sm cursor-pointer">
+                  + نشر أول تحديث
+                </button>
+                <button type="button" onclick="seedStarterUpdates()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">
+                  تحميل نماذج B.TECH جاهزة
+                </button>
+              </div>
+            ` : ''}
+          `;
+        }
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      feedEl.innerHTML = items.map((item) => buildCardHTML(item)).join('');
+    }
+
+    function buildCardHTML(item) {
+      const isAcked = state.ackedIds.has(item.id);
+      const catMeta = CATEGORY_META[item.category] || CATEGORY_META['SOP / Process Update'];
+      const isUrgent = item.category === 'Urgent Alert';
+      const displayAckCount = item.ackCount + (isAcked ? 1 : 0);
+
+      const lobBadges = item.lobs.map((lob) => {
+        const meta = LOB_META[lob];
+        if (!meta) return '';
+        return `
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-lg border ${meta.badgeClass}">
+            <span class="w-1.5 h-1.5 rounded-full ${meta.dotClass}"></span>
+            <span>${meta.ar}</span>
+            <span class="ltr-inline opacity-80">(${meta.en})</span>
+          </span>
+        `;
+      }).join('');
+
+      const bulletsHTML = (item.content || []).map((line) => `
+        <li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed mixed-text">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#FF6B00] mt-2 shrink-0"></span>
+          <span>${escapeHTML(line)}</span>
+        </li>
+      `).join('');
+
+      const scriptHTML = item.script && item.script.trim() ? `
+        <div class="mt-3.5 bg-slate-900 text-slate-100 rounded-xl p-3.5 border border-slate-800 relative group">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-[11px] font-bold text-orange-400 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+              <span>قالب رد / سكريبت جاهز <span class="ltr-inline text-slate-400">(Quick Macro)</span></span>
+            </span>
+            <button type="button" onclick="copyScript('${item.id}')" class="bg-slate-800 hover:bg-[#FF6B00] text-white text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-700 hover:border-orange-500 transition-all flex items-center gap-1 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
+              <span>نسخ السكريبت</span>
+            </button>
+          </div>
+          <p class="text-xs sm:text-[13px] text-slate-200 leading-relaxed mixed-text select-all">${escapeHTML(item.script)}</p>
+        </div>
+      ` : '';
+
+      let publisherControlsHTML = '';
+      if (state.isAdmin && state.mode === 'publisher') {
+        const isConfirmingDelete = state.pendingDeleteId === item.id;
+        publisherControlsHTML = `
+          <div class="flex items-center gap-1.5 pt-2.5 mt-2.5 border-t border-slate-100 justify-end flex-wrap">
+            <button type="button" onclick="togglePin('${item.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg border ${item.pinned ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'} transition-colors cursor-pointer">
+              ${item.pinned ? '📌 إلغاء التثبيت' : '📌 تثبيت'}
+            </button>
+            <button type="button" onclick="openEditorModal('${item.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+              ✏️ تعديل
+            </button>
+            ${isConfirmingDelete ? `
+              <button type="button" onclick="confirmDelete('${item.id}')" class="text-xs font-extrabold px-2.5 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors cursor-pointer">
+                تأكيد الحذف؟
+              </button>
+              <button type="button" onclick="cancelDelete()" class="text-xs font-bold px-2 py-1.5 rounded-lg bg-slate-200 text-slate-700 cursor-pointer">
+                إلغاء
+              </button>
+            ` : `
+              <button type="button" onclick="requestDelete('${item.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50/70 text-red-700 hover:bg-red-100 transition-colors cursor-pointer">
+                🗑️ حذف
+              </button>
+            `}
+          </div>
+        `;
+      }
+
+      return `
+        <article class="bg-white rounded-2xl border ${isUrgent && !isAcked ? 'border-red-300 urgent-glow' : 'border-slate-200/90'} ${catMeta.borderAccent} shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 flex-wrap mb-3">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${lobBadges}
+                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border ${catMeta.badgeClass}">
+                  ${catMeta.label}
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${item.pinned ? `<span class="text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md">📌 مثبّت</span>` : ''}
+                <span class="text-[11px] font-semibold text-slate-400">${escapeHTML(item.timestamp)}</span>
+              </div>
+            </div>
+
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug mixed-text">
+              ${escapeHTML(item.title)}
+            </h3>
+            <div class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+              <span>${escapeHTML(item.shift)}</span>
+            </div>
+
+            <ul class="mt-3.5 space-y-2">
+              ${bulletsHTML}
+            </ul>
+
+            ${scriptHTML}
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-slate-100">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                  ${escapeHTML((item.author || 'O').charAt(0).toUpperCase())}
+                </div>
+                <div class="truncate">
+                  <p class="text-xs font-bold text-slate-700 truncate">${escapeHTML(item.author)}</p>
+                  <p class="text-[11px] text-slate-400">اطّلع عليه <strong class="ltr-inline text-slate-600">${displayAckCount}/${item.totalAgents || 50}</strong> إيجنت</p>
+                </div>
+              </div>
+
+              <button type="button" onclick="toggleAcknowledge('${item.id}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
+                isAcked
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                  : 'bg-[#0F172A] hover:bg-[#FF6B00] text-white shadow-xs'
+              }">
+                ${isAcked ? `
+                  <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                  <span>تم الاطلاع (Acknowledged)</span>
+                ` : `
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span>تأكيد الاطلاع</span>
+                `}
+              </button>
+            </div>
+
+            ${publisherControlsHTML}
+          </div>
+        </article>
+      `;
+    }
+
+    // Acknowledge Toggle (Saved per-agent in localStorage)
+    window.toggleAcknowledge = function (id) {
+      if (state.ackedIds.has(id)) {
+        state.ackedIds.delete(id);
+        showToast('تم إلغاء تأكيد الاطلاع', 'info');
+      } else {
+        state.ackedIds.add(id);
+        showToast('تم تسجيل اطلاعك على التحديث بنجاح ✓', 'success');
+      }
+      saveAcksToStorage();
+      renderAll();
+    };
+
+    // Copy Script using execCommand fallback
+    window.copyScript = function (id) {
+      const item = state.updates.find((u) => u.id === id);
+      if (!item || !item.script) return;
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = item.script;
+      tempInput.setAttribute('readonly', '');
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ السكريبت إلى الحافظة وجاهز للصق في الشات أو السيستم 📋', 'success');
+      } catch (err) {
+        showToast('تعذر النسخ التلقائي — يمكنك تحديد النص ونسخه يدوياً', 'error');
+      }
+      document.body.removeChild(tempInput);
+    };
+
+    // Cloud Publisher CRUD Operations
+    window.togglePin = async function (id) {
+      if (!state.isAdmin) return;
+      const item = state.updates.find((u) => u.id === id);
+      if (!item) return;
+      try {
+        await updateDoc(doc(db, 'updates', id), { pinned: !item.pinned });
+        showToast(!item.pinned ? 'تم تثبيت التحديث في الأعلى للجميع 📌' : 'تم إلغاء تثبيت التحديث', 'info');
+      } catch (error) {
+        console.error('Pin toggle error:', error);
+        showToast('تعذر تحديث حالة التثبيت', 'error');
+      }
+    };
+
+    window.requestDelete = function (id) {
+      state.pendingDeleteId = id;
+      renderFeed();
+    };
+
+    window.cancelDelete = function () {
+      state.pendingDeleteId = null;
+      renderFeed();
+    };
+
+    window.confirmDelete = async function (id) {
+      if (!state.isAdmin) return;
+      try {
+        await deleteDoc(doc(db, 'updates', id));
+        state.ackedIds.delete(id);
+        state.pendingDeleteId = null;
+        saveAcksToStorage();
+        showToast('تم حذف التحديث من السحابة للجميع', 'info');
+      } catch (error) {
+        console.error('Delete error:', error);
+        showToast('تعذر حذف التحديث. تأكد من صلاحيات المشرف.', 'error');
+      }
+    };
+
+    window.openEditorModal = function (editId = '') {
+      if (!state.isAdmin) return;
+      const modal = document.getElementById('editorModal');
+      const form = document.getElementById('updateForm');
+      const lobCheckboxes = document.querySelectorAll('input[name="targetLob"]');
+      document.getElementById('lobErrorMsg').classList.add('hidden');
+
+      if (editId) {
+        const item = state.updates.find((u) => u.id === editId);
+        if (!item) return;
+        document.getElementById('modalTitle').textContent = 'تعديل التحديث التشغيلي';
+        document.getElementById('editUpdateId').value = item.id;
+        document.getElementById('fieldTitle').value = item.title;
+        document.getElementById('fieldCategory').value = item.category;
+        document.getElementById('fieldShift').value = item.shift;
+        document.getElementById('fieldContent').value = (item.content || []).join('\n');
+        document.getElementById('fieldScript').value = item.script || '';
+        document.getElementById('fieldAuthor').value = item.author;
+        document.getElementById('fieldPinned').checked = !!item.pinned;
+
+        lobCheckboxes.forEach((cb) => {
+          cb.checked = item.lobs.includes(cb.value);
+        });
+      } else {
+        form.reset();
+        document.getElementById('modalTitle').textContent = 'نشر تحديث تشغيلي جديد';
+        document.getElementById('editUpdateId').value = '';
+        document.getElementById('fieldShift').value = 'ساري فوراً — جميع الشيفتات (All Shifts)';
+        const defaultName = state.currentUser?.displayName
+          ? `${state.currentUser.displayName} — Ops Admin (iCall)`
+          : 'Mahmoud Ezz — Ops Admin (iCall)';
+        document.getElementById('fieldAuthor').value = defaultName;
+
+        lobCheckboxes.forEach((cb) => {
+          cb.checked = state.selectedLOB !== 'ALL' && cb.value === state.selectedLOB;
+        });
+      }
+
+      modal.classList.remove('hidden');
+    };
+
+    window.closeEditorModal = function () {
+      document.getElementById('editorModal').classList.add('hidden');
+    };
+
+    window.selectAllFormLOBs = function () {
+      document.querySelectorAll('input[name="targetLob"]').forEach((cb) => {
+        cb.checked = true;
+      });
+      document.getElementById('lobErrorMsg').classList.add('hidden');
+    };
+
+    window.saveUpdate = async function (event) {
+      event.preventDefault();
+      if (!state.isAdmin) {
+        showToast('غير مصرح لك بالنشر', 'error');
+        return;
+      }
+
+      const editId = document.getElementById('editUpdateId').value.trim();
+      const title = document.getElementById('fieldTitle').value.trim();
+      const category = document.getElementById('fieldCategory').value;
+      const shift = document.getElementById('fieldShift').value.trim() || 'ساري فوراً';
+      const rawContent = document.getElementById('fieldContent').value.trim();
+      const script = document.getElementById('fieldScript').value.trim();
+      const author = document.getElementById('fieldAuthor').value.trim() || 'Ops Admin — iCall';
+      const pinned = document.getElementById('fieldPinned').checked;
+
+      const selectedLobs = Array.from(document.querySelectorAll('input[name="targetLob"]:checked')).map((cb) => cb.value);
+      if (selectedLobs.length === 0) {
+        document.getElementById('lobErrorMsg').classList.remove('hidden');
+        return;
+      }
+
+      const contentLines = rawContent
+        .split('\n')
+        .map((line) => line.replace(/^[-•*]\s*/, '').trim())
+        .filter(Boolean);
+
+      const submitBtn = document.getElementById('btnSubmitUpdate');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري النشر...';
+
+      try {
+        if (editId) {
+          await updateDoc(doc(db, 'updates', editId), {
+            title,
+            lobs: selectedLobs,
+            category,
+            shift,
+            content: contentLines,
+            script,
+            author,
+            pinned,
+            updatedBy: state.currentUser?.email || SUPER_ADMIN_EMAIL
+          });
+          showToast('تم حفظ التعديلات وتحديثها لحظياً لجميع الإيجنتس ✓', 'success');
+        } else {
+          const totalAgentsMap = { Sales: 48, Chat: 40, Maintenance: 32 };
+          const estimatedAgents = selectedLobs.reduce((sum, l) => sum + (totalAgentsMap[l] || 35), 0);
+
+          await addDoc(collection(db, 'updates'), {
+            title,
+            lobs: selectedLobs,
+            category,
+            shift,
+            content: contentLines,
+            script,
+            author,
+            pinned,
+            ackCount: 1,
+            totalAgents: estimatedAgents,
+            publishedBy: state.currentUser?.email || SUPER_ADMIN_EMAIL,
+            createdAt: serverTimestamp(),
+            createdAtClient: Date.now()
+          });
+          showToast(`تم نشر التحديث مباشرة لـ (${selectedLobs.join(' • ')}) 🚀`, 'success');
+        }
+        window.closeEditorModal();
+      } catch (error) {
+        console.error('Save update error:', error);
+        showToast('تعذر الحفظ على السحابة. تأكد من نشر قواعد Firestore.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'حفظ ونشر على السحابة';
+      }
+    };
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgStyle = type === 'success'
+        ? 'bg-slate-900 border-emerald-500 text-white'
+        : type === 'error'
+          ? 'bg-red-900 border-red-400 text-white'
+          : 'bg-slate-900 border-orange-500 text-white';
+
+      toast.className = `pointer-events-auto border-r-4 ${bgStyle} px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 max-w-sm transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    // Boot Application
+    loadAcksFromStorage();
+    updateLOBTabStyles();
+    updateStatusPillStyles();
+    subscribeToUpdates();
+  </script>
+</body>
+</html>
