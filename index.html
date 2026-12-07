@@ -77,16 +77,16 @@
       <div class="p-6">
         <!-- Auth Mode Tabs -->
         <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-5">
-          <button type="button" id="tabLogin" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">
+          <button type="button" id="tabLogin" onclick="window.switchAuthTab('login')" class="py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">
             تسجيل الدخول
           </button>
-          <button type="button" id="tabSignup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+          <button type="button" id="tabSignup" onclick="window.switchAuthTab('signup')" class="py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
             إنشاء حساب جديد
           </button>
         </div>
 
         <!-- Google Sign-In Button -->
-        <button type="button" onclick="handleGoogleAuth()" class="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm shadow-sm transition mb-4">
+        <button type="button" id="googleAuthBtn" onclick="window.handleGoogleAuth()" class="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm shadow-sm transition mb-4">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.21z"/>
             <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
@@ -103,7 +103,7 @@
         </div>
 
         <!-- Sign Up Form -->
-        <form id="signupForm" onsubmit="handleEmailSignup(event)" class="space-y-3.5 hidden">
+        <form id="signupForm" onsubmit="window.handleEmailSignup(event)" class="space-y-3.5 hidden">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل (Username / Agent Name) *</label>
             <input type="text" id="signupName" required placeholder="مثال: أحمد محمود" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-btech" />
@@ -132,7 +132,7 @@
         </form>
 
         <!-- Login Form -->
-        <form id="loginForm" onsubmit="handleEmailLogin(event)" class="space-y-3.5">
+        <form id="loginForm" onsubmit="window.handleEmailLogin(event)" class="space-y-3.5">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني *</label>
             <input type="email" id="loginEmail" required placeholder="name@example.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm ltr-num text-left focus:outline-none focus:border-btech" />
@@ -184,7 +184,7 @@
 
           <button
             id="trackingBtn"
-            onclick="openTrackingModal()"
+            onclick="window.openTrackingModal()"
             class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/30 transition"
           >
             <span>📊</span>
@@ -193,7 +193,7 @@
 
           <button
             id="manageAdminsBtn"
-            onclick="openAdminModal()"
+            onclick="window.openAdminModal()"
             class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 transition"
           >
             <span>👥</span>
@@ -202,7 +202,7 @@
 
           <button
             id="modeToggleBtn"
-            onclick="togglePublisherMode()"
+            onclick="window.togglePublisherMode()"
             class="hidden items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
           >
             <span id="modeIcon">✏️</span>
@@ -211,7 +211,7 @@
 
           <button
             id="publishBtn"
-            onclick="openPublishModal()"
+            onclick="window.openPublishModal()"
             class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-btech hover:bg-btech-dark text-white shadow-sm transition"
           >
             <span>+</span>
@@ -219,7 +219,7 @@
           </button>
 
           <button
-            onclick="handleSignOut()"
+            onclick="window.handleSignOut()"
             class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-200 border border-slate-700 transition"
           >
             خروج
@@ -229,25 +229,25 @@
 
       <!-- LOB SWITCHER BAR -->
       <nav aria-label="Lines of Business" class="flex items-center gap-2 overflow-x-auto pb-3 pt-1 custom-scroll">
-        <button data-lob="all" onclick="selectLOB('all')" class="lob-tab group flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border">
+        <button data-lob="all" onclick="window.selectLOB('all')" class="lob-tab group flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border">
           <span>🌐</span>
           <span>جميع الأقسام (الكل)</span>
           <span id="count-all" class="ltr-num px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white/15">0</span>
         </button>
 
-        <button data-lob="sales" onclick="selectLOB('sales')" class="lob-tab group flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border">
+        <button data-lob="sales" onclick="window.selectLOB('sales')" class="lob-tab group flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border">
           <span>💼</span>
           <span>المبيعات <span class="ltr-num font-latin opacity-80">(Sales)</span></span>
           <span id="count-sales" class="ltr-num px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white/15">0</span>
         </button>
 
-        <button data-lob="chat" onclick="selectLOB('chat')" class="lob-tab group flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border">
+        <button data-lob="chat" onclick="window.selectLOB('chat')" class="lob-tab group flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border">
           <span>💬</span>
           <span>الشات <span class="ltr-num font-latin opacity-80">(Chat)</span></span>
           <span id="count-chat" class="ltr-num px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white/15">0</span>
         </button>
 
-        <button data-lob="maintenance" onclick="selectLOB('maintenance')" class="lob-tab group flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border">
+        <button data-lob="maintenance" onclick="window.selectLOB('maintenance')" class="lob-tab group flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border">
           <span>🛠️</span>
           <span>الصيانة <span class="ltr-num font-latin opacity-80">(Maintenance)</span></span>
           <span id="count-maintenance" class="ltr-num px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white/15">0</span>
@@ -264,10 +264,10 @@
         <span>وضع النشر مفعل (Admin Mode): يمكنك نشر تحديثات فورية، تعديلها، أو متابعة نسب اطلاع الموظفين.</span>
       </div>
       <div class="flex items-center gap-3">
-        <button onclick="openTrackingModal()" class="underline font-bold text-slate-800 hover:text-btech">
+        <button onclick="window.openTrackingModal()" class="underline font-bold text-slate-800 hover:text-btech">
           عرض تقرير الاطلاع (%)
         </button>
-        <button onclick="seedSampleUpdates()" class="underline font-bold text-btech-dark hover:text-slate-900">
+        <button onclick="window.seedSampleUpdates()" class="underline font-bold text-btech-dark hover:text-slate-900">
           تحميل نماذج B.TECH جاهزة
         </button>
       </div>
@@ -301,14 +301,14 @@
             <input
               type="text"
               id="searchInput"
-              oninput="renderUpdates()"
+              oninput="window.renderUpdates()"
               placeholder="ابحث في التحديثات أو الأكواد..."
               class="w-full pr-9 pl-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-btech transition"
             />
             <span class="absolute right-3 top-2.5 text-slate-400 text-sm">🔍</span>
           </div>
 
-          <select id="priorityFilter" onchange="renderUpdates()" class="px-3 py-2 text-xs sm:text-sm font-bold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:border-btech">
+          <select id="priorityFilter" onchange="window.renderUpdates()" class="px-3 py-2 text-xs sm:text-sm font-bold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:border-btech">
             <option value="all">كل الأولويات</option>
             <option value="urgent">عاجل جداً (Urgent)</option>
             <option value="policy">تعديل سياسة / سكريبت</option>
@@ -316,7 +316,7 @@
             <option value="info">تنويه عام</option>
           </select>
 
-          <button id="unreadOnlyBtn" onclick="toggleUnreadFilter()" class="px-3 py-2 text-xs sm:text-sm font-bold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition">
+          <button id="unreadOnlyBtn" onclick="window.toggleUnreadFilter()" class="px-3 py-2 text-xs sm:text-sm font-bold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition">
             غير المقروء فقط
           </button>
         </div>
@@ -385,10 +385,10 @@
           <h3 id="modalTitle" class="text-base font-extrabold">نشر تحديث جديد لخطوط عمل B.TECH</h3>
           <p class="text-xs text-slate-400">اختر خط العمل المستهدف (Sales / Chat / Maintenance) وأضف التفاصيل</p>
         </div>
-        <button onclick="closePublishModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+        <button onclick="window.closePublishModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
       </div>
 
-      <form id="updateForm" onsubmit="saveUpdate(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto custom-scroll">
+      <form id="updateForm" onsubmit="window.saveUpdate(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto custom-scroll">
         <input type="hidden" id="editUpdateId" />
 
         <!-- Target LOBs -->
@@ -449,7 +449,7 @@
         </div>
 
         <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closePublishModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+          <button type="button" onclick="window.closePublishModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
             إلغاء
           </button>
           <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-btech hover:bg-btech-dark text-white shadow-sm transition">
@@ -468,7 +468,7 @@
           <h3 class="text-base font-extrabold">📊 تقرير تتبع قراءة وتأكيد التحديثات</h3>
           <p class="text-xs text-slate-400">نسبة الاطلاع لكل مستخدم مع تفصيل التحديثات المقروءة والمفقودة</p>
         </div>
-        <button onclick="closeTrackingModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+        <button onclick="window.closeTrackingModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
       </div>
 
       <div class="p-6 max-h-[82vh] overflow-y-auto custom-scroll space-y-4">
@@ -478,7 +478,7 @@
           </div>
           <div class="flex items-center gap-2">
             <label class="text-xs font-bold text-slate-600">تصفية حسب LOB:</label>
-            <select id="trackingLobFilter" onchange="renderTrackingReport()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+            <select id="trackingLobFilter" onchange="window.renderTrackingReport()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white">
               <option value="all">الكل (All LOBs)</option>
               <option value="sales">Sales (المبيعات)</option>
               <option value="chat">Chat (الشات)</option>
@@ -500,11 +500,11 @@
           <h3 class="text-base font-extrabold">👥 إدارة صلاحيات المشرفين (Admins)</h3>
           <p class="text-xs text-slate-400">إضافة أو إزالة حسابات البريد الإلكتروني المسموح لها بالنشر ومتابعة التقارير</p>
         </div>
-        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+        <button onclick="window.closeAdminModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
       </div>
 
       <div class="p-6 space-y-4">
-        <form onsubmit="addAdminEmail(event)" class="flex gap-2">
+        <form onsubmit="window.addAdminEmail(event)" class="flex gap-2">
           <input
             type="email"
             id="newAdminEmailInput"
@@ -524,6 +524,59 @@
 
   <!-- TOAST -->
   <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2"></div>
+
+  <!-- IMMEDIATE UI TAB SWITCHER (Works even before/if module script takes time) -->
+  <script>
+    function showAuthErrorImmediate(msg) {
+      var el = document.getElementById('authErrorMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function clearAuthErrorImmediate() {
+      var el = document.getElementById('authErrorMsg');
+      if (!el) return;
+      el.classList.add('hidden');
+      el.textContent = '';
+    }
+    window.switchAuthTab = function(tab) {
+      clearAuthErrorImmediate();
+      var isLogin = tab === 'login';
+      var tLogin = document.getElementById('tabLogin');
+      var tSignup = document.getElementById('tabSignup');
+      var fLogin = document.getElementById('loginForm');
+      var fSignup = document.getElementById('signupForm');
+      if (tLogin) {
+        tLogin.className = isLogin
+          ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition'
+          : 'py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+      }
+      if (tSignup) {
+        tSignup.className = !isLogin
+          ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition'
+          : 'py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+      }
+      if (fLogin) fLogin.classList.toggle('hidden', !isLogin);
+      if (fSignup) fSignup.classList.toggle('hidden', isLogin);
+    };
+    if (!window.handleGoogleAuth) {
+      window.handleGoogleAuth = function() {
+        showAuthErrorImmediate('جاري تحميل خدمات المصادقة... إذا استمر ذلك، يرجى تحديث الصفحة أو التحقق من اتصال الإنترنت.');
+      };
+    }
+    if (!window.handleEmailSignup) {
+      window.handleEmailSignup = function(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        showAuthErrorImmediate('جاري تحميل خدمات المصادقة... يرجى المحاولة مرة أخرى بعد ثوانٍ.');
+      };
+    }
+    if (!window.handleEmailLogin) {
+      window.handleEmailLogin = function(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        showAuthErrorImmediate('جاري تحميل خدمات المصادقة... يرجى المحاولة مرة أخرى بعد ثوانٍ.');
+      };
+    }
+  </script>
 
   <!-- FIREBASE SDK & APP LOGIC -->
   <script type="module">
@@ -545,8 +598,7 @@
       setDoc,
       updateDoc,
       deleteDoc,
-      onSnapshot,
-      serverTimestamp
+      onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -680,19 +732,6 @@
       el.textContent = '';
     }
 
-    window.switchAuthTab = function(tab) {
-      clearAuthError();
-      const isLogin = tab === 'login';
-      document.getElementById('tabLogin').className = isLogin
-        ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition'
-        : 'py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
-      document.getElementById('tabSignup').className = !isLogin
-        ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition'
-        : 'py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
-      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
-      document.getElementById('signupForm').classList.toggle('hidden', isLogin);
-    };
-
     window.handleGoogleAuth = async function() {
       clearAuthError();
       try {
@@ -770,7 +809,6 @@
       const normEmail = normalizeEmail(user.email);
       const fallbackName = user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم');
 
-      // Ensure user document exists
       const userRef = doc(db, 'users', user.uid);
       await setDoc(userRef, {
         name: fallbackName,
@@ -792,7 +830,6 @@
         renderUpdates();
       });
 
-      // Listen to admins list
       unsubAdmins = onSnapshot(collection(db, 'admins'), (snap) => {
         const nextAdmins = new Set([normalizeEmail(SUPER_ADMIN_EMAIL)]);
         snap.forEach((d) => {
@@ -814,7 +851,6 @@
         if (isAdmin && !unsubAllUsers) subscribeAllUsersForTracking();
       });
 
-      // Listen to updates in real time
       unsubUpdates = onSnapshot(collection(db, 'updates'), (snap) => {
         const list = [];
         snap.forEach((d) => {
@@ -1045,7 +1081,6 @@
       showToast('تم تحميل نماذج B.TECH الجاهزة على السحابة');
     };
 
-    // ADMIN LIST MANAGEMENT
     window.openAdminModal = function() {
       if (!isAdmin) return;
       renderAdminEmailsList();
@@ -1068,7 +1103,7 @@
               ${isSuper ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-btech-light text-btech-dark border border-btech-border">Super Admin</span>' : ''}
             </div>
             ${isSuper ? '' : `
-              <button onclick="removeAdminEmail('${escapeAttr(email)}')" class="text-xs font-bold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg hover:bg-rose-50">
+              <button onclick="window.removeAdminEmail('${escapeAttr(email)}')" class="text-xs font-bold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg hover:bg-rose-50">
                 إزالة
               </button>
             `}
@@ -1105,7 +1140,6 @@
       showToast('تمت إزالة صلاحية المشرف');
     };
 
-    // ACKNOWLEDGMENT TRACKING REPORT
     window.openTrackingModal = function() {
       if (!isAdmin) return;
       renderTrackingReport();
@@ -1199,7 +1233,7 @@
       }).join('');
     };
 
-    function renderUpdates() {
+    window.renderUpdates = function renderUpdates() {
       updateLOBCounts();
 
       const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
@@ -1261,8 +1295,8 @@
 
                 ${(isAdmin && publisherMode) ? `
                   <div class="flex items-center gap-1 shrink-0">
-                    <button onclick="openPublishModal('${escapeAttr(u.id)}')" title="تعديل" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 text-xs font-bold">✏️</button>
-                    <button onclick="deleteUpdate('${escapeAttr(u.id)}')" title="حذف" class="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 text-xs font-bold">🗑️</button>
+                    <button onclick="window.openPublishModal('${escapeAttr(u.id)}')" title="تعديل" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 text-xs font-bold">✏️</button>
+                    <button onclick="window.deleteUpdate('${escapeAttr(u.id)}')" title="حذف" class="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 text-xs font-bold">🗑️</button>
                   </div>
                 ` : ''}
               </div>
@@ -1274,7 +1308,7 @@
                 <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
                   <div class="flex items-center justify-between">
                     <span class="text-[11px] font-extrabold text-slate-500">💬 سكريبت / رد جاهز</span>
-                    <button onclick="copyScript(\`${escapeJsTemplate(u.script)}\`)" class="text-[11px] font-extrabold text-btech hover:text-btech-dark">
+                    <button onclick="window.copyScript(\`${escapeJsTemplate(u.script)}\`)" class="text-[11px] font-extrabold text-btech hover:text-btech-dark">
                       نسخ النص 📋
                     </button>
                   </div>
@@ -1287,7 +1321,7 @@
               <span class="text-slate-400 ltr-num">${formatDate(u.createdAt)}</span>
 
               <button
-                onclick="acknowledgeUpdate('${escapeAttr(u.id)}')"
+                onclick="window.acknowledgeUpdate('${escapeAttr(u.id)}')"
                 class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-extrabold transition ${
                   isAck
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
