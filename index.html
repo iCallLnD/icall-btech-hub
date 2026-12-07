@@ -704,6 +704,7 @@
     let activeLOB = 'all';
     let publisherMode = false;
     let unreadOnly = false;
+    const scriptStore = new Map();
 
     let unsubUpdates = null;
     let unsubCurrentUser = null;
@@ -987,11 +988,26 @@
       await updateDoc(doc(db, 'users', currentUser.uid), { acknowledgments: ackMap });
     };
 
-    window.copyScript = function(text) {
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('تم نسخ الرد الجاهز إلى الحافظة');
-      });
+    window.copyScriptById = function(updateId) {
+      const text = scriptStore.get(updateId) || '';
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('تم نسخ الرد الجاهز إلى الحافظة');
+        }).catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
     };
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('تم نسخ الرد الجاهز إلى الحافظة'); } catch (_) {}
+      document.body.removeChild(ta);
+    }
 
     window.openPublishModal = function(editId = null) {
       if (!isAdmin) return;
@@ -1278,6 +1294,9 @@
       listEl.innerHTML = filtered.map((u) => {
         const prio = PRIORITY_META[u.priority] || PRIORITY_META.info;
         const isAck = isAcknowledgedByCurrentUser(u.id);
+        if (u.script) {
+          scriptStore.set(u.id, String(u.script));
+        }
         const lobChips = (u.lobs || []).map((l) => {
           const labelMap = { sales: '💼 Sales', chat: '💬 Chat', maintenance: '🛠️ Maintenance' };
           return `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200 ltr-num">${labelMap[l] || l}</span>`;
@@ -1308,7 +1327,7 @@
                 <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
                   <div class="flex items-center justify-between">
                     <span class="text-[11px] font-extrabold text-slate-500">💬 سكريبت / رد جاهز</span>
-                    <button onclick="window.copyScript(\`${escapeJsTemplate(u.script)}\`)" class="text-[11px] font-extrabold text-btech hover:text-btech-dark">
+                    <button onclick="window.copyScriptById('${escapeAttr(u.id)}')" class="text-[11px] font-extrabold text-btech hover:text-btech-dark">
                       نسخ النص 📋
                     </button>
                   </div>
@@ -1364,11 +1383,7 @@
     }
 
     function escapeAttr(str) {
-      return String(str || '').replace(/'/g, "\'").replace(/"/g, '&quot;');
-    }
-
-    function escapeJsTemplate(str) {
-      return String(str || '').replace(/\/g, '\\').replace(/`/g, '\`').replace(/\$/g, '\$');
+      return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
     }
 
     renderLOBTabs();
