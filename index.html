@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -174,13 +175,36 @@
           </div>
         </div>
 
-        <!-- Right Controls: Signed-in User, Admin Tools & Logout -->
+        <!-- Right Controls: Signed-in User, LOB Switcher, Admin Tools & Logout -->
         <div class="flex flex-wrap items-center gap-2">
           <div id="userBadge" class="hidden sm:flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl text-xs">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span id="userDisplayName" class="font-bold text-white"></span>
             <span id="userDisplayEmail" class="text-slate-400 ltr-num hidden lg:inline"></span>
           </div>
+
+          <!-- User Self-Service LOB Selector -->
+          <div id="userLobControl" class="hidden items-center gap-1.5 bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs">
+            <label for="myLobSelect" class="text-slate-300 font-bold whitespace-nowrap">خط عملي (LOB):</label>
+            <select
+              id="myLobSelect"
+              onchange="window.changeMyLOB(this.value)"
+              class="bg-slate-900 text-amber-300 font-extrabold text-xs px-2 py-1 rounded-lg border border-slate-600 focus:outline-none focus:border-btech cursor-pointer ltr-num"
+            >
+              <option value="sales">Sales (المبيعات)</option>
+              <option value="chat">Chat (الشات)</option>
+              <option value="maintenance">Maintenance (الصيانة)</option>
+            </select>
+          </div>
+
+          <button
+            id="usersLobBtn"
+            onclick="window.openUsersLobModal()"
+            class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-400/30 transition"
+          >
+            <span>🏷️</span>
+            <span>تغيير LOB المستخدمين</span>
+          </button>
 
           <button
             id="trackingBtn"
@@ -231,7 +255,7 @@
       <nav aria-label="Lines of Business" class="flex items-center gap-2 overflow-x-auto pb-3 pt-1 custom-scroll">
         <button data-lob="all" onclick="window.selectLOB('all')" class="lob-tab group flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border">
           <span>🌐</span>
-          <span>جميع الأقسام (الكل)</span>
+          <span id="tabLabelAll">جميع الأقسام (الكل)</span>
           <span id="count-all" class="ltr-num px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white/15">0</span>
         </button>
 
@@ -281,11 +305,13 @@
     <section class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100">
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span id="activeLobBadge" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-btech-light text-btech-dark border border-btech-border">
               جميع خطوط العمل
             </span>
-            <span class="text-xs text-slate-400">آخر مزامنة مباشرة عبر السحابة</span>
+            <span id="eligibilityNotice" class="text-xs text-slate-500 font-semibold">
+              يتم عرض التحديثات المؤهل لها خط عملك فقط (أو التحديثات العامة All).
+            </span>
           </div>
           <h2 id="activeLobTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
             تحديثات التشغيل اليومية — iCall × B.TECH
@@ -325,9 +351,9 @@
       <!-- 4 KPI CARDS -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 pt-5">
         <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-3.5">
-          <div class="text-xs font-bold text-slate-500">إجمالي التحديثات النشطة</div>
+          <div class="text-xs font-bold text-slate-500">إجمالي التحديثات المؤهل لها</div>
           <div id="kpiTotal" class="text-2xl font-black text-slate-900 mt-1 ltr-num">0</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">في النطاق المحدد حالياً</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">حسب خط عملك والفلتر الحالي</div>
         </div>
 
         <div class="rounded-xl bg-rose-50/70 border border-rose-200/70 p-3.5">
@@ -357,9 +383,9 @@
       <!-- Empty State -->
       <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
         <div class="text-4xl mb-3">📭</div>
-        <h3 class="text-lg font-extrabold text-slate-800">لا توجد تحديثات مطابقة</h3>
+        <h3 class="text-lg font-extrabold text-slate-800">لا توجد تحديثات مطابقة لخط عملك</h3>
         <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
-          جرّب تغيير خط العمل المختار أو إزالة الفلاتر، أو انقر على "نشر تحديث" لإضافة تحديث جديد لهذا القسم.
+          يظهر لكل مستخدم فقط التحديثات المخصصة لخط عمله (LOB) أو التحديثات العامة (All). إذا تم نقلك لقسم آخر يمكنك تغيير LOB من الشريط العلوي.
         </p>
       </div>
     </section>
@@ -383,7 +409,7 @@
       <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
         <div>
           <h3 id="modalTitle" class="text-base font-extrabold">نشر تحديث جديد لخطوط عمل B.TECH</h3>
-          <p class="text-xs text-slate-400">اختر خط العمل المستهدف (Sales / Chat / Maintenance) وأضف التفاصيل</p>
+          <p class="text-xs text-slate-400">اختر خط العمل المستهدف (Sales / Chat / Maintenance) أو جميع الأقسام (All)</p>
         </div>
         <button onclick="window.closePublishModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
       </div>
@@ -393,7 +419,12 @@
 
         <!-- Target LOBs -->
         <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-2">خطوط العمل المستهدفة (LOBs) *</label>
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-xs font-extrabold text-slate-700">خطوط العمل المستهدفة (LOBs) *</label>
+            <button type="button" onclick="window.selectAllTargetLobs()" class="text-[11px] font-extrabold text-btech hover:underline">
+              تحديد الكل (All LOBs)
+            </button>
+          </div>
           <div class="grid grid-cols-3 gap-2.5">
             <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 has-[:checked]:border-btech has-[:checked]:bg-btech-light transition">
               <input type="checkbox" name="lobCheck" value="sales" class="accent-btech w-4 h-4" />
@@ -445,7 +476,7 @@
             <input type="checkbox" id="updPinned" class="accent-btech w-4 h-4 rounded" />
             <span>تثبيت التحديث في أعلى القائمة (Pinned)</span>
           </label>
-          <span class="text-[11px] text-slate-400">يظهر فوراً لجميع المستخدمين المسجلين</span>
+          <span class="text-[11px] text-slate-400">يظهر للمستخدمين المؤهلين حسب LOB</span>
         </div>
 
         <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
@@ -462,32 +493,78 @@
 
   <!-- ACKNOWLEDGMENT TRACKING MODAL (ADMIN ONLY) -->
   <div id="trackingModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-4xl overflow-hidden">
-      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-5xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between gap-3">
         <div>
-          <h3 class="text-base font-extrabold">📊 تقرير تتبع قراءة وتأكيد التحديثات</h3>
-          <p class="text-xs text-slate-400">نسبة الاطلاع لكل مستخدم مع تفصيل التحديثات المقروءة والمفقودة</p>
+          <h3 class="text-base font-extrabold">📊 تقرير تتبع قراءة وتأكيد التحديثات ونسب التقصير (Red %)</h3>
+          <p class="text-xs text-slate-400">تصفية حسب LOB لعرض المستخدمين، عدد التحديثات غير المقروءة (Red)، المفقود، وتصدير Excel</p>
         </div>
         <button onclick="window.closeTrackingModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
       </div>
 
-      <div class="p-6 max-h-[82vh] overflow-y-auto custom-scroll space-y-4">
+      <div class="p-6 max-h-[84vh] overflow-y-auto custom-scroll space-y-4">
+        <!-- Filter & Excel Export Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-          <div class="text-xs text-slate-600 font-bold">
-            إجمالي التحديثات المنشورة حالياً: <span id="trackingTotalUpdates" class="text-slate-900 font-black ltr-num">0</span>
+          <div class="flex flex-wrap items-center gap-4 text-xs text-slate-700 font-bold">
+            <span>تحديثات LOB المؤهلة: <strong id="trackingTotalUpdates" class="text-slate-900 font-black ltr-num">0</strong></span>
+            <span>عدد المستخدمين المعروضين: <strong id="trackingUsersCount" class="text-slate-900 font-black ltr-num">0</strong></span>
+            <span>متوسط نسبة التقصير (Red %): <strong id="trackingAvgRedPct" class="text-rose-600 font-black ltr-num">0%</strong></span>
           </div>
-          <div class="flex items-center gap-2">
-            <label class="text-xs font-bold text-slate-600">تصفية حسب LOB:</label>
-            <select id="trackingLobFilter" onchange="window.renderTrackingReport()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="trackingLobFilter" class="text-xs font-bold text-slate-600">تصفية حسب LOB:</label>
+            <select id="trackingLobFilter" onchange="window.renderTrackingReport()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white ltr-num">
               <option value="all">الكل (All LOBs)</option>
               <option value="sales">Sales (المبيعات)</option>
               <option value="chat">Chat (الشات)</option>
               <option value="maintenance">Maintenance (الصيانة)</option>
             </select>
+
+            <button
+              type="button"
+              onclick="window.exportTrackingToExcel()"
+              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition"
+            >
+              <span>📥</span>
+              <span>تصدير Excel (.xlsx)</span>
+            </button>
           </div>
         </div>
 
         <div id="trackingUsersList" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN USERS LOB MANAGEMENT MODAL (ADMIN ONLY) -->
+  <div id="usersLobModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">🏷️ إدارة وتغيير خط عمل المستخدمين (Users LOB)</h3>
+          <p class="text-xs text-slate-400">عرض وتعديل LOB لكل مستخدم؛ يتحدث فوراً لتحديد التحديثات المؤهل لها</p>
+        </div>
+        <button onclick="window.closeUsersLobModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+
+      <div class="p-6 max-h-[82vh] overflow-y-auto custom-scroll space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <input
+            type="text"
+            id="usersLobSearch"
+            oninput="window.renderUsersLobManager()"
+            placeholder="ابحث بالاسم أو البريد الإلكتروني..."
+            class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-btech"
+          />
+          <select id="usersLobFilter" onchange="window.renderUsersLobManager()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white ltr-num">
+            <option value="all">كل خطوط العمل (All LOBs)</option>
+            <option value="sales">Sales</option>
+            <option value="chat">Chat</option>
+            <option value="maintenance">Maintenance</option>
+          </select>
+        </div>
+
+        <div id="usersLobList" class="space-y-2.5"></div>
       </div>
     </div>
   </div>
@@ -612,6 +689,7 @@
     };
 
     const SUPER_ADMIN_EMAIL = "mahmoud.ezz@icall.com.eg";
+    const VALID_LOBS = ['sales', 'chat', 'maintenance'];
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -620,9 +698,9 @@
 
     const LOB_META = {
       all: {
-        badge: 'جميع خطوط العمل',
-        title: 'تحديثات التشغيل اليومية — iCall × B.TECH',
-        desc: 'متابعة كافة التعليمات، العروض، سكريبتات الشات، وبلاغات الصيانة المعتمدة لكل خط عمل.',
+        badge: 'التحديثات المؤهلة لقسمك + العامة (All)',
+        title: 'تحديثات التشغيل المعتمدة — iCall × B.TECH',
+        desc: 'يظهر هنا التحديثات المخصصة لخط عملك فقط بالإضافة إلى التحديثات العامة المشتركة (All).',
         pillClass: 'bg-slate-900 text-white border-slate-900'
       },
       sales: {
@@ -657,6 +735,7 @@
         id: 'sample-sales-1',
         title: 'تحديث أنظمة التقسيط المباشر وعروض الأجهزة المنزلية',
         lobs: ['sales'],
+        isAll: false,
         priority: 'promo',
         body: 'تم تفعيل خطط التقسيط الجديدة على الأجهزة المنزلية المختارة. يرجى التأكد من مراجعة الشروط والأوراق المطلوبة مع العميل قبل تأكيد الطلب.',
         script: 'أهلاً بحضرتك في B.TECH، يتوفر لدينا خطط تقسيط مرنة على هذا الموديل، هل تحب أوضح لحضرتك تفاصيل المقدم والقسط الشهري؟',
@@ -667,6 +746,7 @@
         id: 'sample-chat-1',
         title: 'معيار الرد الأول وسكريبت متابعة الشحنات عبر الشات',
         lobs: ['chat'],
+        isAll: false,
         priority: 'policy',
         body: 'الحد الأقصى للرد الأول على محادثات الشات 45 ثانية. في حال تأخر التوصيل، يجب توضيح سبب التأخير بدقة وتقديم موعد التسليم المحدث.',
         script: 'شكراً لتواصلك مع B.TECH، جاري مراجعة حالة طلب حضرتك الآن وإفادتك بأحدث موعد للتوصيل في أسرع وقت.',
@@ -677,6 +757,7 @@
         id: 'sample-maint-1',
         title: 'تأكيد مواعيد الزيارات الفنية وتحضير بيانات الضمان',
         lobs: ['maintenance'],
+        isAll: false,
         priority: 'urgent',
         body: 'قبل إرسال بلاغ الصيانة للفني المختص، يجب التحقق من رقم الفاتورة، العنوان التفصيلي، وتواجد العميل أو من ينوب عنه في فترة الزيارة.',
         script: 'تم تسجيل طلب الصيانة لحضرتك بنجاح، وسيقوم فريقنا الفني بالتواصل معك لتأكيد الموعد المناسب للزيارة.',
@@ -685,8 +766,9 @@
       },
       {
         id: 'sample-all-1',
-        title: 'تنبيه تشغيلي مشترك لكافة خطوط العمل',
+        title: 'تنبيه تشغيلي مشترك لكافة خطوط العمل (All)',
         lobs: ['sales', 'chat', 'maintenance'],
+        isAll: true,
         priority: 'info',
         body: 'يرجى الالتزام بتسجيل ملاحظات العميل بدقة في النظام بعد كل تفاعل لضمان تكامل الخدمة بين المبيعات والشات والصيانة.',
         script: '',
@@ -715,10 +797,28 @@
       return (email || '').trim().toLowerCase();
     }
 
+    function normalizeLob(lob) {
+      const val = (lob || '').trim().toLowerCase();
+      return VALID_LOBS.includes(val) ? val : 'sales';
+    }
+
     function computeIsAdmin(email) {
       const norm = normalizeEmail(email);
       if (!norm) return false;
       return norm === normalizeEmail(SUPER_ADMIN_EMAIL) || adminEmails.has(norm);
+    }
+
+    function isAllScopeUpdate(upd) {
+      if (upd.isAll === true) return true;
+      const lobs = Array.isArray(upd.lobs) ? upd.lobs : [];
+      return VALID_LOBS.every((l) => lobs.includes(l));
+    }
+
+    // Determines whether a user with `userLob` is eligible to view `upd`
+    function isUserEligibleForUpdate(upd, userLob) {
+      if (isAllScopeUpdate(upd)) return true;
+      const lobs = Array.isArray(upd.lobs) ? upd.lobs : [];
+      return lobs.includes(normalizeLob(userLob));
     }
 
     function showAuthError(msg) {
@@ -748,7 +848,7 @@
       const name = document.getElementById('signupName').value.trim();
       const email = document.getElementById('signupEmail').value.trim();
       const password = document.getElementById('signupPassword').value;
-      const lob = document.getElementById('signupLob').value;
+      const lob = normalizeLob(document.getElementById('signupLob').value);
 
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, password);
@@ -788,6 +888,19 @@
       }
     };
 
+    window.changeMyLOB = async function(newLob) {
+      if (!currentUser) return;
+      const normalized = normalizeLob(newLob);
+      currentUserProfile = { ...currentUserProfile, lob: normalized };
+      if (activeLOB !== 'all' && activeLOB !== normalized) {
+        activeLOB = 'all';
+        renderLOBTabs();
+      }
+      await setDoc(doc(db, 'users', currentUser.uid), { lob: normalized }, { merge: true });
+      showToast('تم تحديث خط عملك (LOB) إلى: ' + normalized.toUpperCase());
+      renderUpdates();
+    };
+
     onAuthStateChanged(auth, async (user) => {
       if (unsubUpdates) { unsubUpdates(); unsubUpdates = null; }
       if (unsubCurrentUser) { unsubCurrentUser(); unsubCurrentUser = null; }
@@ -800,12 +913,16 @@
         publisherMode = false;
         allUsersProfiles = [];
         document.getElementById('authGate').classList.remove('hidden');
+        document.getElementById('userLobControl').classList.add('hidden');
+        document.getElementById('userLobControl').classList.remove('flex');
         updateAdminUI();
         return;
       }
 
       currentUser = user;
       document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('userLobControl').classList.remove('hidden');
+      document.getElementById('userLobControl').classList.add('flex');
 
       const normEmail = normalizeEmail(user.email);
       const fallbackName = user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم');
@@ -819,15 +936,18 @@
 
       unsubCurrentUser = onSnapshot(userRef, (snap) => {
         const data = snap.data() || {};
+        const resolvedLob = normalizeLob(data.lob || currentUserProfile.lob || 'sales');
         currentUserProfile = {
           name: data.name || fallbackName,
           email: data.email || normEmail,
-          lob: data.lob || 'sales',
+          lob: resolvedLob,
           acknowledgments: data.acknowledgments || {}
         };
         document.getElementById('userBadge').classList.remove('hidden');
         document.getElementById('userDisplayName').textContent = currentUserProfile.name;
         document.getElementById('userDisplayEmail').textContent = currentUserProfile.email;
+        document.getElementById('myLobSelect').value = resolvedLob;
+        renderLOBTabs();
         renderUpdates();
       });
 
@@ -878,7 +998,7 @@
             uid: d.id,
             name: data.name || data.email || 'مستخدم',
             email: data.email || '',
-            lob: data.lob || 'sales',
+            lob: normalizeLob(data.lob || 'sales'),
             acknowledgments: data.acknowledgments || {}
           });
         });
@@ -886,10 +1006,16 @@
         if (!document.getElementById('trackingModal').classList.contains('hidden')) {
           renderTrackingReport();
         }
+        if (!document.getElementById('usersLobModal').classList.contains('hidden')) {
+          renderUsersLobManager();
+        }
       });
     }
 
     function updateAdminUI() {
+      document.getElementById('usersLobBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('usersLobBtn').classList.toggle('flex', isAdmin);
+
       document.getElementById('trackingBtn').classList.toggle('hidden', !isAdmin);
       document.getElementById('trackingBtn').classList.toggle('flex', isAdmin);
 
@@ -926,6 +1052,12 @@
     };
 
     window.selectLOB = function(lob) {
+      const userLob = normalizeLob(currentUserProfile.lob);
+      // Regular non-admin users can only view "all" (eligible for their LOB + All) or their own LOB tab
+      if (!isAdmin && lob !== 'all' && lob !== userLob) {
+        showToast(`خط عملك الحالي هو (${userLob.toUpperCase()}). يمكنك رؤية تحديثات قسمك والتحديثات العامة فقط.`);
+        return;
+      }
       activeLOB = lob;
       renderLOBTabs();
       renderUpdates();
@@ -933,27 +1065,47 @@
 
     function renderLOBTabs() {
       const meta = LOB_META[activeLOB] || LOB_META.all;
-      document.getElementById('activeLobBadge').textContent = meta.badge;
+      const userLob = normalizeLob(currentUserProfile.lob);
+
+      document.getElementById('activeLobBadge').textContent = `${meta.badge} • LOB: ${userLob.toUpperCase()}`;
       document.getElementById('activeLobTitle').textContent = meta.title;
       document.getElementById('activeLobDesc').textContent = meta.desc;
 
       document.querySelectorAll('.lob-tab').forEach((btn) => {
         const tabLob = btn.getAttribute('data-lob');
+        const allowedForUser = isAdmin || tabLob === 'all' || tabLob === userLob;
+
         if (tabLob === activeLOB) {
           btn.className = `lob-tab group flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border shadow-sm ${meta.pillClass}`;
+        } else if (!allowedForUser) {
+          btn.className = 'lob-tab group flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border bg-slate-900/50 text-slate-500 border-slate-800 opacity-50 cursor-not-allowed';
         } else {
           btn.className = 'lob-tab group flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border bg-slate-800/70 text-slate-300 border-slate-700/80 hover:bg-slate-800 hover:text-white';
         }
       });
     }
 
+    function getEligibleUpdatesForUser(userLob) {
+      return updates.filter((u) => isUserEligibleForUpdate(u, userLob));
+    }
+
     function updateLOBCounts() {
-      const counts = { all: updates.length, sales: 0, chat: 0, maintenance: 0 };
-      updates.forEach((u) => {
-        (u.lobs || []).forEach((l) => {
-          if (counts[l] !== undefined) counts[l]++;
-        });
+      const userLob = normalizeLob(currentUserProfile.lob);
+      const visiblePool = isAdmin ? updates : getEligibleUpdatesForUser(userLob);
+
+      const counts = { all: visiblePool.length, sales: 0, chat: 0, maintenance: 0 };
+      visiblePool.forEach((u) => {
+        if (isAllScopeUpdate(u)) {
+          counts.sales++;
+          counts.chat++;
+          counts.maintenance++;
+        } else {
+          (u.lobs || []).forEach((l) => {
+            if (counts[l] !== undefined) counts[l]++;
+          });
+        }
       });
+
       document.getElementById('count-all').textContent = counts.all;
       document.getElementById('count-sales').textContent = counts.sales;
       document.getElementById('count-chat').textContent = counts.chat;
@@ -1009,6 +1161,12 @@
       document.body.removeChild(ta);
     }
 
+    window.selectAllTargetLobs = function() {
+      document.querySelectorAll('input[name="lobCheck"]').forEach((cb) => {
+        cb.checked = true;
+      });
+    };
+
     window.openPublishModal = function(editId = null) {
       if (!isAdmin) return;
       const form = document.getElementById('updateForm');
@@ -1053,9 +1211,11 @@
         return;
       }
 
+      const isAllSelected = VALID_LOBS.every((l) => selectedLobs.includes(l));
       const editId = document.getElementById('editUpdateId').value;
       const payload = {
         lobs: selectedLobs,
+        isAll: isAllSelected,
         title: document.getElementById('updTitle').value.trim(),
         priority: document.getElementById('updPriority').value,
         body: document.getElementById('updBody').value.trim(),
@@ -1073,7 +1233,7 @@
         const newId = 'upd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
         payload.createdAt = Date.now();
         await setDoc(doc(db, 'updates', newId), payload);
-        showToast('تم نشر التحديث لجميع المستخدمين');
+        showToast('تم نشر التحديث للمستخدمين المؤهلين');
       }
 
       closePublishModal();
@@ -1095,6 +1255,78 @@
         }, { merge: true });
       }
       showToast('تم تحميل نماذج B.TECH الجاهزة على السحابة');
+    };
+
+    // Admin Users LOB Manager
+    window.openUsersLobModal = function() {
+      if (!isAdmin) return;
+      renderUsersLobManager();
+      document.getElementById('usersLobModal').classList.remove('hidden');
+    };
+
+    window.closeUsersLobModal = function() {
+      document.getElementById('usersLobModal').classList.add('hidden');
+    };
+
+    window.renderUsersLobManager = function() {
+      const searchVal = (document.getElementById('usersLobSearch').value || '').trim().toLowerCase();
+      const lobFilter = document.getElementById('usersLobFilter').value;
+
+      const filteredUsers = allUsersProfiles.filter((u) => {
+        if (lobFilter !== 'all' && normalizeLob(u.lob) !== lobFilter) return false;
+        if (searchVal) {
+          const hay = `${u.name || ''} ${u.email || ''} ${u.lob || ''}`.toLowerCase();
+          if (!hay.includes(searchVal)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById('usersLobList');
+      if (filteredUsers.length === 0) {
+        container.innerHTML = '<div class="text-center text-sm text-slate-500 py-8">لا يوجد مستخدمون مطابقون للبحث أو الفلتر.</div>';
+        return;
+      }
+
+      container.innerHTML = filteredUsers.map((u) => {
+        const currentLob = normalizeLob(u.lob);
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(u.name)}</span>
+                <span class="text-xs text-slate-500 ltr-num">${escapeHtml(u.email)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">
+                LOB الحالي: <span class="font-extrabold text-slate-800 ltr-num">${currentLob.toUpperCase()}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <select
+                onchange="window.adminUpdateUserLOB('${escapeAttr(u.uid)}', this.value)"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-extrabold bg-white text-slate-900 focus:outline-none focus:border-btech ltr-num"
+              >
+                <option value="sales" ${currentLob === 'sales' ? 'selected' : ''}>💼 Sales</option>
+                <option value="chat" ${currentLob === 'chat' ? 'selected' : ''}>💬 Chat</option>
+                <option value="maintenance" ${currentLob === 'maintenance' ? 'selected' : ''}>🛠️ Maintenance</option>
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.adminUpdateUserLOB = async function(targetUid, newLob) {
+      if (!isAdmin || !targetUid) return;
+      const normalized = normalizeLob(newLob);
+      await setDoc(doc(db, 'users', targetUid), { lob: normalized }, { merge: true });
+      if (currentUser && targetUid === currentUser.uid) {
+        currentUserProfile = { ...currentUserProfile, lob: normalized };
+        document.getElementById('myLobSelect').value = normalized;
+        renderLOBTabs();
+        renderUpdates();
+      }
+      showToast(`تم تغيير LOB المستخدم إلى ${normalized.toUpperCase()}`);
     };
 
     window.openAdminModal = function() {
@@ -1166,61 +1398,110 @@
       document.getElementById('trackingModal').classList.add('hidden');
     };
 
-    window.renderTrackingReport = function() {
-      const lobFilter = document.getElementById('trackingLobFilter').value;
-      const scopedUpdates = lobFilter === 'all'
-        ? updates
-        : updates.filter((u) => (u.lobs || []).includes(lobFilter));
+    function buildTrackingRows(lobFilter) {
+      const filteredUsers = lobFilter === 'all'
+        ? allUsersProfiles
+        : allUsersProfiles.filter((u) => normalizeLob(u.lob) === lobFilter);
 
-      document.getElementById('trackingTotalUpdates').textContent = scopedUpdates.length;
-
-      const container = document.getElementById('trackingUsersList');
-      if (allUsersProfiles.length === 0) {
-        container.innerHTML = '<div class="text-center text-sm text-slate-500 py-8">لا يوجد مستخدمون مسجلون حتى الآن.</div>';
-        return;
-      }
-
-      container.innerHTML = allUsersProfiles.map((u) => {
+      return filteredUsers.map((u) => {
+        const userLob = normalizeLob(u.lob);
+        const eligibleUpdates = updates.filter((upd) => isUserEligibleForUpdate(upd, userLob));
         const acks = u.acknowledgments || {};
         const readItems = [];
-        const missedItems = [];
+        const redItems = []; // Unacknowledged / red updates for this user's eligible updates
 
-        scopedUpdates.forEach((upd) => {
+        eligibleUpdates.forEach((upd) => {
           if (acks[upd.id]) {
             readItems.push({ ...upd, ackAt: acks[upd.id] });
           } else {
-            missedItems.push(upd);
+            redItems.push(upd);
           }
         });
 
-        const totalCount = scopedUpdates.length;
-        const pct = totalCount === 0 ? 100 : Math.round((readItems.length / totalCount) * 100);
-        const barColor = pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-btech' : 'bg-rose-500';
+        const totalEligible = eligibleUpdates.length;
+        const redCount = redItems.length;
+        const redPct = totalEligible === 0 ? 0 : Math.round((redCount / totalEligible) * 100);
+        const ackPct = totalEligible === 0 ? 100 : Math.round((readItems.length / totalEligible) * 100);
+
+        return {
+          user: u,
+          userLob,
+          totalEligible,
+          readCount: readItems.length,
+          redCount,
+          redPct,
+          ackPct,
+          readItems,
+          redItems
+        };
+      });
+    }
+
+    window.renderTrackingReport = function() {
+      const lobFilter = document.getElementById('trackingLobFilter').value;
+      const rows = buildTrackingRows(lobFilter);
+
+      const totalScopedUpdates = lobFilter === 'all'
+        ? updates.length
+        : updates.filter((u) => isUserEligibleForUpdate(u, lobFilter)).length;
+
+      const avgRedPct = rows.length === 0
+        ? 0
+        : Math.round(rows.reduce((acc, r) => acc + r.redPct, 0) / rows.length);
+
+      document.getElementById('trackingTotalUpdates').textContent = totalScopedUpdates;
+      document.getElementById('trackingUsersCount').textContent = rows.length;
+      document.getElementById('trackingAvgRedPct').textContent = avgRedPct + '%';
+
+      const container = document.getElementById('trackingUsersList');
+      if (rows.length === 0) {
+        container.innerHTML = '<div class="text-center text-sm text-slate-500 py-8">لا يوجد مستخدمون مسجلون في خط العمل المحدد.</div>';
+        return;
+      }
+
+      container.innerHTML = rows.map((row) => {
+        const { user, userLob, totalEligible, readCount, redCount, redPct, ackPct, readItems, redItems } = row;
+        const redBarColor = redCount === 0 ? 'bg-emerald-500' : redPct >= 50 ? 'bg-rose-600' : 'bg-amber-500';
 
         return `
-          <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="rounded-2xl border ${redCount > 0 ? 'border-rose-200' : 'border-slate-200'} bg-white p-4 space-y-3">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-extrabold text-sm text-slate-900">${escapeHtml(u.name)}</span>
-                  <span class="text-xs text-slate-500 ltr-num">${escapeHtml(u.email)}</span>
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 ltr-num">${escapeHtml(u.lob || 'sales')}</span>
+                  <span class="font-extrabold text-sm text-slate-900">${escapeHtml(user.name)}</span>
+                  <span class="text-xs text-slate-500 ltr-num">${escapeHtml(user.email)}</span>
+                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-slate-900 text-white ltr-num">LOB: ${userLob.toUpperCase()}</span>
+                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold ${redCount > 0 ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-emerald-100 text-emerald-700 border border-emerald-200'} ltr-num">
+                    Red Updates: ${redCount} (${redPct}%)
+                  </span>
                 </div>
                 <div class="text-xs text-slate-500 mt-1">
-                  تمت القراءة: <strong class="text-emerald-700 ltr-num">${readItems.length}</strong> من <strong class="text-slate-800 ltr-num">${totalCount}</strong> •
-                  المفقود: <strong class="text-rose-600 ltr-num">${missedItems.length}</strong>
+                  المؤهل لها حسب LOB: <strong class="text-slate-800 ltr-num">${totalEligible}</strong> •
+                  تمت القراءة: <strong class="text-emerald-700 ltr-num">${readCount}</strong> (${ackPct}%) •
+                  تحديثات حمراء / غير مقروءة: <strong class="text-rose-600 ltr-num">${redCount}</strong> (${redPct}%)
                 </div>
               </div>
 
               <div class="flex items-center gap-3 shrink-0">
+                <div class="text-[11px] font-bold text-rose-600">نسبة التقصير (Red %)</div>
                 <div class="w-28 bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                  <div class="${barColor} h-2.5 rounded-full transition-all" style="width:${pct}%"></div>
+                  <div class="${redBarColor} h-2.5 rounded-full transition-all" style="width:${redPct}%"></div>
                 </div>
-                <span class="text-base font-black text-slate-900 ltr-num w-12 text-left">${pct}%</span>
+                <span class="text-base font-black text-rose-600 ltr-num w-12 text-left">${redPct}%</span>
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
+              <div class="bg-rose-50/70 border border-rose-200/80 rounded-xl p-3">
+                <div class="font-extrabold text-rose-800 mb-1.5">🔴 التحديثات الحمراء / المفقودة (${redItems.length})</div>
+                ${redItems.length === 0
+                  ? '<div class="text-emerald-700 font-bold">لا توجد تحديثات حمراء — أتم قراءة جميع التحديثات المؤهل لها ✓</div>'
+                  : `<ul class="space-y-1">${redItems.map((m) => `
+                      <li class="text-rose-950 font-semibold truncate">• ${escapeHtml(m.title)}</li>
+                    `).join('')}</ul>`
+                }
+              </div>
+
               <div class="bg-emerald-50/60 border border-emerald-200/70 rounded-xl p-3">
                 <div class="font-extrabold text-emerald-800 mb-1.5">✓ التحديثات المقروءة (${readItems.length})</div>
                 ${readItems.length === 0
@@ -1233,31 +1514,90 @@
                     `).join('')}</ul>`
                 }
               </div>
-
-              <div class="bg-rose-50/60 border border-rose-200/70 rounded-xl p-3">
-                <div class="font-extrabold text-rose-800 mb-1.5">✕ التحديثات المفقودة / غير المقروءة (${missedItems.length})</div>
-                ${missedItems.length === 0
-                  ? '<div class="text-emerald-700 font-bold">أتم قراءة جميع التحديثات المطلوبة ✓</div>'
-                  : `<ul class="space-y-1">${missedItems.map((m) => `
-                      <li class="text-rose-950 font-semibold truncate">• ${escapeHtml(m.title)}</li>
-                    `).join('')}</ul>`
-                }
-              </div>
             </div>
           </div>
         `;
       }).join('');
     };
 
+    window.exportTrackingToExcel = function() {
+      if (!isAdmin) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('مكتبة Excel لم تُحمّل بعد، يرجى التحقق من الاتصال وتحديث الصفحة.');
+        return;
+      }
+
+      const lobFilter = document.getElementById('trackingLobFilter').value;
+      const rows = buildTrackingRows(lobFilter);
+
+      const summaryData = rows.map((r) => ({
+        'User Name': r.user.name,
+        'Email': r.user.email,
+        'LOB': r.userLob.toUpperCase(),
+        'Eligible Updates': r.totalEligible,
+        'Read Count': r.readCount,
+        'Read %': r.ackPct + '%',
+        'Red Updates Count': r.redCount,
+        'Red %': r.redPct + '%',
+        'Missing / Red Updates': r.redItems.map((m) => m.title).join(' | ') || 'None',
+        'Read Updates': r.readItems.map((m) => m.title).join(' | ') || 'None'
+      }));
+
+      const detailData = [];
+      rows.forEach((r) => {
+        r.redItems.forEach((m) => {
+          detailData.push({
+            'User Name': r.user.name,
+            'Email': r.user.email,
+            'LOB': r.userLob.toUpperCase(),
+            'Update Title': m.title,
+            'Status': 'RED (Unread / Missing)',
+            'Red %': r.redPct + '%',
+            'Acknowledged At': ''
+          });
+        });
+        r.readItems.forEach((m) => {
+          detailData.push({
+            'User Name': r.user.name,
+            'Email': r.user.email,
+            'LOB': r.userLob.toUpperCase(),
+            'Update Title': m.title,
+            'Status': 'READ (Acknowledged)',
+            'Red %': r.redPct + '%',
+            'Acknowledged At': m.ackAt ? new Date(m.ackAt).toISOString() : ''
+          });
+        });
+      });
+
+      const wb = XLSX.utils.book_new();
+      const wsSummary = XLSX.utils.json_to_sheet(summaryData.length > 0 ? summaryData : [{ Note: 'No users found for selected LOB' }]);
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'Red Percentage Summary');
+
+      const wsDetails = XLSX.utils.json_to_sheet(detailData.length > 0 ? detailData : [{ Note: 'No update records found' }]);
+      XLSX.utils.book_append_sheet(wb, wsDetails, 'Update Breakdown');
+
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      const fileName = `iCall-BTECH-Red-Report-${lobFilter}-${dateStamp}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      showToast(`تم تصدير التقرير: ${fileName}`);
+    };
+
     window.renderUpdates = function renderUpdates() {
       updateLOBCounts();
 
+      const userLob = normalizeLob(currentUserProfile.lob);
       const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const priorityVal = document.getElementById('priorityFilter').value;
 
+      // Start strictly from updates the user is eligible for (or all updates if Admin)
+      const eligiblePool = isAdmin ? updates : getEligibleUpdatesForUser(userLob);
+
       const lobScoped = activeLOB === 'all'
-        ? updates
-        : updates.filter((u) => Array.isArray(u.lobs) && u.lobs.includes(activeLOB));
+        ? eligiblePool
+        : eligiblePool.filter((u) => {
+            if (isAllScopeUpdate(u)) return true;
+            return Array.isArray(u.lobs) && u.lobs.includes(activeLOB);
+          });
 
       const totalScoped = lobScoped.length;
       const urgentScoped = lobScoped.filter((u) => u.priority === 'urgent').length;
@@ -1297,10 +1637,13 @@
         if (u.script) {
           scriptStore.set(u.id, String(u.script));
         }
-        const lobChips = (u.lobs || []).map((l) => {
-          const labelMap = { sales: '💼 Sales', chat: '💬 Chat', maintenance: '🛠️ Maintenance' };
-          return `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200 ltr-num">${labelMap[l] || l}</span>`;
-        }).join(' ');
+
+        const lobChips = isAllScopeUpdate(u)
+          ? '<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-200 ltr-num">🌐 All LOBs</span>'
+          : (u.lobs || []).map((l) => {
+              const labelMap = { sales: '💼 Sales', chat: '💬 Chat', maintenance: '🛠️ Maintenance' };
+              return `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200 ltr-num">${labelMap[l] || l}</span>`;
+            }).join(' ');
 
         return `
           <article class="bg-white rounded-2xl border ${u.pinned ? 'border-btech/60 ring-1 ring-btech/20' : 'border-slate-200/90'} p-5 shadow-xs flex flex-col justify-between gap-4 hover:shadow-md transition">
@@ -1383,7 +1726,7 @@
     }
 
     function escapeAttr(str) {
-      return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return String(str || '').replace(/'/g, "\'").replace(/"/g, '&quot;');
     }
 
     renderLOBTabs();
