@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -496,34 +496,95 @@
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-5xl overflow-hidden">
       <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between gap-3">
         <div>
-          <h3 class="text-base font-extrabold">📊 تقرير تتبع قراءة وتأكيد التحديثات ونسب التقصير (Red %)</h3>
-          <p class="text-xs text-slate-400">تصفية حسب LOB لعرض المستخدمين، عدد التحديثات غير المقروءة (Red)، المفقود، وتصدير Excel</p>
+          <h3 class="text-base font-extrabold">📊 تقرير تتبع قراءة وتأكيد التحديثات</h3>
+          <p class="text-xs text-slate-400">تصفية حسب خط العمل (LOB) والتاريخ لعرض نسب القراءة وعدم القراءة للموظفين وتصدير Excel</p>
         </div>
         <button onclick="window.closeTrackingModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
       </div>
 
       <div class="p-6 max-h-[84vh] overflow-y-auto custom-scroll space-y-4">
-        <!-- Filter & Excel Export Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-          <div class="flex flex-wrap items-center gap-4 text-xs text-slate-700 font-bold">
-            <span>تحديثات LOB المؤهلة: <strong id="trackingTotalUpdates" class="text-slate-900 font-black ltr-num">0</strong></span>
-            <span>عدد المستخدمين المعروضين: <strong id="trackingUsersCount" class="text-slate-900 font-black ltr-num">0</strong></span>
-            <span>متوسط نسبة التقصير (Red %): <strong id="trackingAvgRedPct" class="text-rose-600 font-black ltr-num">0%</strong></span>
+        <!-- Upper Summary Panel (Overall LOB Read / Unread Percentages + Date & LOB Filters + Excel Export) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
+          <!-- Overall LOB KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white border border-slate-200 rounded-xl p-3">
+              <div class="text-[11px] font-bold text-slate-500">التحديثات ضمن النطاق</div>
+              <div id="trackingTotalUpdates" class="text-xl font-black text-slate-900 mt-0.5 ltr-num">0</div>
+              <div class="text-[10px] text-slate-400">المستخدمون: <strong id="trackingUsersCount" class="text-slate-700 ltr-num">0</strong></div>
+            </div>
+
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3">
+              <div class="text-[11px] font-bold text-emerald-800">إجمالي نسبة القراءة (Read %)</div>
+              <div id="trackingOverallReadPct" class="text-xl font-black text-emerald-700 mt-0.5 ltr-num">100%</div>
+              <div class="text-[10px] text-emerald-700"><span id="trackingOverallReadCount" class="ltr-num font-bold">0</span> / <span id="trackingOverallTotalExpected" class="ltr-num font-bold">0</span> تأكيد اطلاع</div>
+            </div>
+
+            <div class="bg-rose-50/80 border border-rose-200 rounded-xl p-3">
+              <div class="text-[11px] font-bold text-rose-800">إجمالي نسبة عدم القراءة (Unread %)</div>
+              <div id="trackingOverallUnreadPct" class="text-xl font-black text-rose-600 mt-0.5 ltr-num">0%</div>
+              <div class="text-[10px] text-rose-700"><span id="trackingOverallUnreadCount" class="ltr-num font-bold">0</span> تحديث غير مقروء</div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between">
+              <div class="text-[11px] font-bold text-slate-600">مؤشر التزام القسم (LOB)</div>
+              <div class="space-y-1.5 my-1">
+                <div class="w-full bg-rose-100 rounded-full h-2.5 overflow-hidden flex">
+                  <div id="trackingOverallReadBar" class="bg-emerald-500 h-2.5 transition-all" style="width:100%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] font-extrabold ltr-num">
+                  <span class="text-emerald-700" id="trackingBarReadLabel">Read: 100%</span>
+                  <span class="text-rose-600" id="trackingBarUnreadLabel">Unread: 0%</span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <label for="trackingLobFilter" class="text-xs font-bold text-slate-600">تصفية حسب LOB:</label>
-            <select id="trackingLobFilter" onchange="window.renderTrackingReport()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white ltr-num">
-              <option value="all">الكل (All LOBs)</option>
-              <option value="sales">Sales (المبيعات)</option>
-              <option value="chat">Chat (الشات)</option>
-              <option value="maintenance">Maintenance (الصيانة)</option>
-            </select>
+          <!-- Filter Controls Row (LOB Filter, Date From, Date To, Reset, Excel Export) -->
+          <div class="flex flex-wrap items-end justify-between gap-3 pt-3 border-t border-slate-200/80">
+            <div class="flex flex-wrap items-end gap-2.5">
+              <div>
+                <label for="trackingLobFilter" class="block text-[11px] font-bold text-slate-600 mb-1">خط العمل (LOB):</label>
+                <select id="trackingLobFilter" onchange="window.renderTrackingReport()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white ltr-num">
+                  <option value="all">الكل (All LOBs)</option>
+                  <option value="sales">Sales (المبيعات)</option>
+                  <option value="chat">Chat (الشات)</option>
+                  <option value="maintenance">Maintenance (الصيانة)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="trackingDateFrom" class="block text-[11px] font-bold text-slate-600 mb-1">من تاريخ (From Date):</label>
+                <input
+                  type="date"
+                  id="trackingDateFrom"
+                  onchange="window.renderTrackingReport()"
+                  class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white ltr-num"
+                />
+              </div>
+
+              <div>
+                <label for="trackingDateTo" class="block text-[11px] font-bold text-slate-600 mb-1">إلى تاريخ (To Date):</label>
+                <input
+                  type="date"
+                  id="trackingDateTo"
+                  onchange="window.renderTrackingReport()"
+                  class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white ltr-num"
+                />
+              </div>
+
+              <button
+                type="button"
+                onclick="window.resetTrackingFilters()"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition"
+              >
+                إعادة ضبط الفلاتر
+              </button>
+            </div>
 
             <button
               type="button"
               onclick="window.exportTrackingToExcel()"
-              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition"
+              class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition"
             >
               <span>📥</span>
               <span>تصدير Excel (.xlsx)</span>
@@ -814,7 +875,6 @@
       return VALID_LOBS.every((l) => lobs.includes(l));
     }
 
-    // Determines whether a user with `userLob` is eligible to view `upd`
     function isUserEligibleForUpdate(upd, userLob) {
       if (isAllScopeUpdate(upd)) return true;
       const lobs = Array.isArray(upd.lobs) ? upd.lobs : [];
@@ -1053,7 +1113,6 @@
 
     window.selectLOB = function(lob) {
       const userLob = normalizeLob(currentUserProfile.lob);
-      // Regular non-admin users can only view "all" (eligible for their LOB + All) or their own LOB tab
       if (!isAdmin && lob !== 'all' && lob !== userLob) {
         showToast(`خط عملك الحالي هو (${userLob.toUpperCase()}). يمكنك رؤية تحديثات قسمك والتحديثات العامة فقط.`);
         return;
@@ -1398,60 +1457,113 @@
       document.getElementById('trackingModal').classList.add('hidden');
     };
 
-    function buildTrackingRows(lobFilter) {
+    window.resetTrackingFilters = function() {
+      document.getElementById('trackingLobFilter').value = 'all';
+      document.getElementById('trackingDateFrom').value = '';
+      document.getElementById('trackingDateTo').value = '';
+      renderTrackingReport();
+    };
+
+    function parseLocalDateStart(dateStr) {
+      if (!dateStr) return null;
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length !== 3) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0).getTime();
+    }
+
+    function parseLocalDateEnd(dateStr) {
+      if (!dateStr) return null;
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length !== 3) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59, 999).getTime();
+    }
+
+    function getDateFilteredUpdates(dateFromStr, dateToStr) {
+      const fromTs = parseLocalDateStart(dateFromStr);
+      const toTs = parseLocalDateEnd(dateToStr);
+      return updates.filter((upd) => {
+        const ts = upd.createdAt || 0;
+        if (fromTs !== null && ts < fromTs) return false;
+        if (toTs !== null && ts > toTs) return false;
+        return true;
+      });
+    }
+
+    function buildTrackingRows(lobFilter, dateFromStr, dateToStr) {
       const filteredUsers = lobFilter === 'all'
         ? allUsersProfiles
         : allUsersProfiles.filter((u) => normalizeLob(u.lob) === lobFilter);
 
+      const dateFilteredUpdates = getDateFilteredUpdates(dateFromStr, dateToStr);
+
       return filteredUsers.map((u) => {
         const userLob = normalizeLob(u.lob);
-        const eligibleUpdates = updates.filter((upd) => isUserEligibleForUpdate(upd, userLob));
+        const eligibleUpdates = dateFilteredUpdates.filter((upd) => isUserEligibleForUpdate(upd, userLob));
         const acks = u.acknowledgments || {};
         const readItems = [];
-        const redItems = []; // Unacknowledged / red updates for this user's eligible updates
+        const unreadItems = [];
 
         eligibleUpdates.forEach((upd) => {
           if (acks[upd.id]) {
             readItems.push({ ...upd, ackAt: acks[upd.id] });
           } else {
-            redItems.push(upd);
+            unreadItems.push(upd);
           }
         });
 
         const totalEligible = eligibleUpdates.length;
-        const redCount = redItems.length;
-        const redPct = totalEligible === 0 ? 0 : Math.round((redCount / totalEligible) * 100);
-        const ackPct = totalEligible === 0 ? 100 : Math.round((readItems.length / totalEligible) * 100);
+        const readCount = readItems.length;
+        const unreadCount = unreadItems.length;
+        const unreadPct = totalEligible === 0 ? 0 : Math.round((unreadCount / totalEligible) * 100);
+        const readPct = totalEligible === 0 ? 100 : Math.round((readCount / totalEligible) * 100);
 
         return {
           user: u,
           userLob,
           totalEligible,
-          readCount: readItems.length,
-          redCount,
-          redPct,
-          ackPct,
+          readCount,
+          unreadCount,
+          unreadPct,
+          readPct,
           readItems,
-          redItems
+          unreadItems
         };
       });
     }
 
     window.renderTrackingReport = function() {
       const lobFilter = document.getElementById('trackingLobFilter').value;
-      const rows = buildTrackingRows(lobFilter);
+      const dateFromStr = document.getElementById('trackingDateFrom').value;
+      const dateToStr = document.getElementById('trackingDateTo').value;
+
+      const rows = buildTrackingRows(lobFilter, dateFromStr, dateToStr);
+      const dateFilteredUpdates = getDateFilteredUpdates(dateFromStr, dateToStr);
 
       const totalScopedUpdates = lobFilter === 'all'
-        ? updates.length
-        : updates.filter((u) => isUserEligibleForUpdate(u, lobFilter)).length;
+        ? dateFilteredUpdates.length
+        : dateFilteredUpdates.filter((u) => isUserEligibleForUpdate(u, lobFilter)).length;
 
-      const avgRedPct = rows.length === 0
-        ? 0
-        : Math.round(rows.reduce((acc, r) => acc + r.redPct, 0) / rows.length);
+      // Overall LOB Read & Unread totals across all displayed users and their eligible updates
+      const totalExpectedAcks = rows.reduce((sum, r) => sum + r.totalEligible, 0);
+      const totalReadAcks = rows.reduce((sum, r) => sum + r.readCount, 0);
+      const totalUnreadAcks = rows.reduce((sum, r) => sum + r.unreadCount, 0);
+
+      const overallReadPct = totalExpectedAcks === 0 ? 100 : Math.round((totalReadAcks / totalExpectedAcks) * 100);
+      const overallUnreadPct = totalExpectedAcks === 0 ? 0 : Math.round((totalUnreadAcks / totalExpectedAcks) * 100);
 
       document.getElementById('trackingTotalUpdates').textContent = totalScopedUpdates;
       document.getElementById('trackingUsersCount').textContent = rows.length;
-      document.getElementById('trackingAvgRedPct').textContent = avgRedPct + '%';
+
+      document.getElementById('trackingOverallReadPct').textContent = overallReadPct + '%';
+      document.getElementById('trackingOverallReadCount').textContent = totalReadAcks;
+      document.getElementById('trackingOverallTotalExpected').textContent = totalExpectedAcks;
+
+      document.getElementById('trackingOverallUnreadPct').textContent = overallUnreadPct + '%';
+      document.getElementById('trackingOverallUnreadCount').textContent = totalUnreadAcks;
+
+      document.getElementById('trackingOverallReadBar').style.width = overallReadPct + '%';
+      document.getElementById('trackingBarReadLabel').textContent = `Read: ${overallReadPct}%`;
+      document.getElementById('trackingBarUnreadLabel').textContent = `Unread: ${overallUnreadPct}%`;
 
       const container = document.getElementById('trackingUsersList');
       if (rows.length === 0) {
@@ -1460,44 +1572,47 @@
       }
 
       container.innerHTML = rows.map((row) => {
-        const { user, userLob, totalEligible, readCount, redCount, redPct, ackPct, readItems, redItems } = row;
-        const redBarColor = redCount === 0 ? 'bg-emerald-500' : redPct >= 50 ? 'bg-rose-600' : 'bg-amber-500';
+        const { user, userLob, totalEligible, readCount, unreadCount, unreadPct, readPct, readItems, unreadItems } = row;
+        const barColor = unreadCount === 0 ? 'bg-emerald-500' : unreadPct >= 50 ? 'bg-rose-600' : 'bg-amber-500';
 
         return `
-          <div class="rounded-2xl border ${redCount > 0 ? 'border-rose-200' : 'border-slate-200'} bg-white p-4 space-y-3">
+          <div class="rounded-2xl border ${unreadCount > 0 ? 'border-rose-200' : 'border-slate-200'} bg-white p-4 space-y-3">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-extrabold text-sm text-slate-900">${escapeHtml(user.name)}</span>
                   <span class="text-xs text-slate-500 ltr-num">${escapeHtml(user.email)}</span>
                   <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-slate-900 text-white ltr-num">LOB: ${userLob.toUpperCase()}</span>
-                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold ${redCount > 0 ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-emerald-100 text-emerald-700 border border-emerald-200'} ltr-num">
-                    Red Updates: ${redCount} (${redPct}%)
+                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold ${unreadCount > 0 ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-emerald-100 text-emerald-700 border border-emerald-200'} ltr-num">
+                    Unread: ${unreadCount} (${unreadPct}%)
                   </span>
                 </div>
                 <div class="text-xs text-slate-500 mt-1">
                   المؤهل لها حسب LOB: <strong class="text-slate-800 ltr-num">${totalEligible}</strong> •
-                  تمت القراءة: <strong class="text-emerald-700 ltr-num">${readCount}</strong> (${ackPct}%) •
-                  تحديثات حمراء / غير مقروءة: <strong class="text-rose-600 ltr-num">${redCount}</strong> (${redPct}%)
+                  مقروء (Read): <strong class="text-emerald-700 ltr-num">${readCount}</strong> (${readPct}%) •
+                  غير مقروء (Unread): <strong class="text-rose-600 ltr-num">${unreadCount}</strong> (${unreadPct}%)
                 </div>
               </div>
 
               <div class="flex items-center gap-3 shrink-0">
-                <div class="text-[11px] font-bold text-rose-600">نسبة التقصير (Red %)</div>
+                <div class="text-[11px] font-bold text-rose-600">نسبة عدم القراءة (Unread %)</div>
                 <div class="w-28 bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                  <div class="${redBarColor} h-2.5 rounded-full transition-all" style="width:${redPct}%"></div>
+                  <div class="${barColor} h-2.5 rounded-full transition-all" style="width:${unreadPct}%"></div>
                 </div>
-                <span class="text-base font-black text-rose-600 ltr-num w-12 text-left">${redPct}%</span>
+                <span class="text-base font-black text-rose-600 ltr-num w-12 text-left">${unreadPct}%</span>
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
               <div class="bg-rose-50/70 border border-rose-200/80 rounded-xl p-3">
-                <div class="font-extrabold text-rose-800 mb-1.5">🔴 التحديثات الحمراء / المفقودة (${redItems.length})</div>
-                ${redItems.length === 0
-                  ? '<div class="text-emerald-700 font-bold">لا توجد تحديثات حمراء — أتم قراءة جميع التحديثات المؤهل لها ✓</div>'
-                  : `<ul class="space-y-1">${redItems.map((m) => `
-                      <li class="text-rose-950 font-semibold truncate">• ${escapeHtml(m.title)}</li>
+                <div class="font-extrabold text-rose-800 mb-1.5">⏳ التحديثات غير المقروءة (${unreadItems.length})</div>
+                ${unreadItems.length === 0
+                  ? '<div class="text-emerald-700 font-bold">تمت قراءة جميع التحديثات المؤهل لها ✓</div>'
+                  : `<ul class="space-y-1">${unreadItems.map((m) => `
+                      <li class="flex items-center justify-between gap-2 text-rose-950 font-semibold">
+                        <span class="truncate">• ${escapeHtml(m.title)}</span>
+                        <span class="text-[10px] text-rose-700 ltr-num shrink-0">${formatDate(m.createdAt)}</span>
+                      </li>
                     `).join('')}</ul>`
                 }
               </div>
@@ -1528,31 +1643,36 @@
       }
 
       const lobFilter = document.getElementById('trackingLobFilter').value;
-      const rows = buildTrackingRows(lobFilter);
+      const dateFromStr = document.getElementById('trackingDateFrom').value;
+      const dateToStr = document.getElementById('trackingDateTo').value;
+      const rows = buildTrackingRows(lobFilter, dateFromStr, dateToStr);
 
       const summaryData = rows.map((r) => ({
         'User Name': r.user.name,
         'Email': r.user.email,
         'LOB': r.userLob.toUpperCase(),
+        'Date Filter From': dateFromStr || 'All',
+        'Date Filter To': dateToStr || 'All',
         'Eligible Updates': r.totalEligible,
         'Read Count': r.readCount,
-        'Read %': r.ackPct + '%',
-        'Red Updates Count': r.redCount,
-        'Red %': r.redPct + '%',
-        'Missing / Red Updates': r.redItems.map((m) => m.title).join(' | ') || 'None',
+        'Read %': r.readPct + '%',
+        'Unread Count': r.unreadCount,
+        'Unread %': r.unreadPct + '%',
+        'Unread Updates': r.unreadItems.map((m) => m.title).join(' | ') || 'None',
         'Read Updates': r.readItems.map((m) => m.title).join(' | ') || 'None'
       }));
 
       const detailData = [];
       rows.forEach((r) => {
-        r.redItems.forEach((m) => {
+        r.unreadItems.forEach((m) => {
           detailData.push({
             'User Name': r.user.name,
             'Email': r.user.email,
             'LOB': r.userLob.toUpperCase(),
             'Update Title': m.title,
-            'Status': 'RED (Unread / Missing)',
-            'Red %': r.redPct + '%',
+            'Published Date': m.createdAt ? new Date(m.createdAt).toISOString().slice(0, 10) : '',
+            'Status': 'UNREAD',
+            'User Unread %': r.unreadPct + '%',
             'Acknowledged At': ''
           });
         });
@@ -1562,22 +1682,23 @@
             'Email': r.user.email,
             'LOB': r.userLob.toUpperCase(),
             'Update Title': m.title,
-            'Status': 'READ (Acknowledged)',
-            'Red %': r.redPct + '%',
+            'Published Date': m.createdAt ? new Date(m.createdAt).toISOString().slice(0, 10) : '',
+            'Status': 'READ',
+            'User Unread %': r.unreadPct + '%',
             'Acknowledged At': m.ackAt ? new Date(m.ackAt).toISOString() : ''
           });
         });
       });
 
       const wb = XLSX.utils.book_new();
-      const wsSummary = XLSX.utils.json_to_sheet(summaryData.length > 0 ? summaryData : [{ Note: 'No users found for selected LOB' }]);
-      XLSX.utils.book_append_sheet(wb, wsSummary, 'Red Percentage Summary');
+      const wsSummary = XLSX.utils.json_to_sheet(summaryData.length > 0 ? summaryData : [{ Note: 'No users found for selected filters' }]);
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'LOB Read-Unread Summary');
 
       const wsDetails = XLSX.utils.json_to_sheet(detailData.length > 0 ? detailData : [{ Note: 'No update records found' }]);
       XLSX.utils.book_append_sheet(wb, wsDetails, 'Update Breakdown');
 
       const dateStamp = new Date().toISOString().slice(0, 10);
-      const fileName = `iCall-BTECH-Red-Report-${lobFilter}-${dateStamp}.xlsx`;
+      const fileName = `iCall-BTECH-Tracking-Report-${lobFilter}-${dateStamp}.xlsx`;
       XLSX.writeFile(wb, fileName);
       showToast(`تم تصدير التقرير: ${fileName}`);
     };
@@ -1589,7 +1710,6 @@
       const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const priorityVal = document.getElementById('priorityFilter').value;
 
-      // Start strictly from updates the user is eligible for (or all updates if Admin)
       const eligiblePool = isAdmin ? updates : getEligibleUpdatesForUser(userLob);
 
       const lobScoped = activeLOB === 'all'
