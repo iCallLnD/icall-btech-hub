@@ -1066,7 +1066,8 @@
           name: data.name || fallbackName,
           email: data.email || normEmail,
           lob: resolvedLob,
-          acknowledgments: data.acknowledgments || {}
+          acknowledgments: data.acknowledgments || {},
+          quizResults: data.quizResults || {}
         };
         document.getElementById('userBadge').classList.remove('hidden');
         document.getElementById('userDisplayName').textContent = currentUserProfile.name;
@@ -1124,7 +1125,8 @@
             name: data.name || data.email || 'مستخدم',
             email: data.email || '',
             lob: normalizeLob(data.lob || 'sales'),
-            acknowledgments: data.acknowledgments || {}
+            acknowledgments: data.acknowledgments || {},
+            quizResults: data.quizResults || {}
           });
         });
         allUsersProfiles = usersList.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
@@ -1869,11 +1871,12 @@
         const readItems = [];
         const unreadItems = [];
 
+        const quizMap = u.quizResults || {};
         eligibleUpdates.forEach((upd) => {
           if (acks[upd.id]) {
-            readItems.push({ ...upd, ackAt: acks[upd.id] });
+            readItems.push({ ...upd, ackAt: acks[upd.id], quizResult: quizMap[upd.id] || null });
           } else {
-            unreadItems.push(upd);
+            unreadItems.push({ ...upd, quizResult: quizMap[upd.id] || null });
           }
         });
 
@@ -1987,12 +1990,21 @@
                 <div class="font-extrabold text-emerald-800 mb-1.5">✓ التحديثات المقروءة (${readItems.length})</div>
                 ${readItems.length === 0
                   ? '<div class="text-slate-400">لم يتم تأكيد قراءة أي تحديث بعد.</div>'
-                  : `<ul class="space-y-1">${readItems.map((r) => `
-                      <li class="flex items-center justify-between gap-2 text-emerald-950">
-                        <span class="truncate font-semibold">• ${escapeHtml(r.title)}</span>
-                        <span class="text-[10px] text-emerald-700 ltr-num shrink-0">${formatDate(r.ackAt)}</span>
-                      </li>
-                    `).join('')}</ul>`
+                  : `<ul class="space-y-1.5">${readItems.map((r) => {
+                      const qRes = r.quizResult;
+                      const qBadge = qRes
+                        ? `<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 text-[10px] font-extrabold ltr-num">MCQ: ${qRes.firstTryCorrectCount}/${qRes.totalQuestions} أول محاولة (${qRes.firstTryScorePct}%) • أخطاء: ${qRes.wrongAttempts}</span>`
+                        : '';
+                      return `
+                        <li class="flex flex-col gap-0.5 text-emerald-950">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="truncate font-semibold">• ${escapeHtml(r.title)}</span>
+                            <span class="text-[10px] text-emerald-700 ltr-num shrink-0">${formatDate(r.ackAt)}</span>
+                          </div>
+                          ${qBadge ? `<div class="pr-2">${qBadge}</div>` : ''}
+                        </li>
+                      `;
+                    }).join('')}</ul>`
                 }
               </div>
             </div>
@@ -2025,7 +2037,12 @@
         'Unread Count': r.unreadCount,
         'Unread %': r.unreadPct + '%',
         'Unread Updates': r.unreadItems.map((m) => m.title).join(' | ') || 'None',
-        'Read Updates': r.readItems.map((m) => m.title).join(' | ') || 'None'
+        'Read Updates': r.readItems.map((m) => {
+          if (m.quizResult) {
+            return `${m.title} [MCQ: ${m.quizResult.firstTryCorrectCount}/${m.quizResult.totalQuestions} first-try, ${m.quizResult.firstTryScorePct}%, wrong=${m.quizResult.wrongAttempts}]`;
+          }
+          return m.title;
+        }).join(' | ') || 'None'
       }));
 
       const detailData = [];
@@ -2051,6 +2068,8 @@
             'Published Date': m.createdAt ? new Date(m.createdAt).toISOString().slice(0, 10) : '',
             'Status': 'READ',
             'User Unread %': r.unreadPct + '%',
+            'MCQ First-Try Score': m.quizResult ? `${m.quizResult.firstTryCorrectCount}/${m.quizResult.totalQuestions} (${m.quizResult.firstTryScorePct}%)` : 'N/A',
+            'MCQ Wrong Attempts': m.quizResult ? m.quizResult.wrongAttempts : 0,
             'Acknowledged At': m.ackAt ? new Date(m.ackAt).toISOString() : ''
           });
         });
