@@ -152,6 +152,25 @@
     </div>
   </div>
 
+  <!-- BANNED USER LOCKOUT SCREEN -->
+  <div id="bannedGate" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-rose-500 overflow-hidden text-center p-6 space-y-4">
+      <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl mx-auto">🚫</div>
+      <h2 class="text-xl font-black text-slate-900">تم حظر حسابك من استخدام المنصة</h2>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        تم إيقاف صلاحية وصول هذا الحساب (<span id="bannedUserEmail" class="font-bold text-slate-900 ltr-num"></span>) بواسطة الإدارة، ولا يمكنك استخدام الموقع مرة أخرى.
+      </p>
+      <div id="bannedReasonBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs font-bold text-rose-800"></div>
+      <button
+        type="button"
+        onclick="window.handleSignOut()"
+        class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm transition"
+      >
+        تسجيل الخروج
+      </button>
+    </div>
+  </div>
+
   <!-- TOP NAVIGATION BAR -->
   <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -203,7 +222,7 @@
             class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-400/30 transition"
           >
             <span>🏷️</span>
-            <span>تغيير LOB المستخدمين</span>
+            <span>إدارة المستخدمين / الحظر</span>
           </button>
 
           <button
@@ -648,8 +667,8 @@
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl overflow-hidden">
       <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold">🏷️ إدارة وتغيير خط عمل المستخدمين (Users LOB)</h3>
-          <p class="text-xs text-slate-400">عرض وتعديل LOB لكل مستخدم؛ يتحدث فوراً لتحديد التحديثات المؤهل لها</p>
+          <h3 class="text-base font-extrabold">🏷️ إدارة المستخدمين وخطوط العمل والحظر (Users & Bans)</h3>
+          <p class="text-xs text-slate-400">تعديل LOB لكل مستخدم أو حظر/فك حظر الحسابات ومنعها من استخدام الموقع</p>
         </div>
         <button onclick="window.closeUsersLobModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
       </div>
@@ -963,6 +982,8 @@
     let currentUserProfile = { name: '', email: '', lob: 'sales', acknowledgments: {} };
     let isAdmin = false;
     let adminEmails = new Set([SUPER_ADMIN_EMAIL.toLowerCase()]);
+    let bannedEmailsMap = new Map();
+    let unsubBanned = null;
     let updates = [];
     let deletedUpdates = [];
     let knownUpdateIds = new Set();
@@ -1102,6 +1123,7 @@
       if (unsubCurrentUser) { unsubCurrentUser(); unsubCurrentUser = null; }
       if (unsubAdmins) { unsubAdmins(); unsubAdmins = null; }
       if (unsubAllUsers) { unsubAllUsers(); unsubAllUsers = null; }
+      if (unsubBanned) { unsubBanned(); unsubBanned = null; }
 
       if (!user) {
         stopUnreadReminderLoop();
@@ -1112,6 +1134,7 @@
         isAdmin = false;
         publisherMode = false;
         allUsersProfiles = [];
+        document.getElementById('bannedGate').classList.add('hidden');
         document.getElementById('authGate').classList.remove('hidden');
         document.getElementById('userLobControl').classList.add('hidden');
         document.getElementById('userLobControl').classList.remove('flex');
@@ -1136,6 +1159,50 @@
         lastSeen: Date.now()
       }, { merge: true });
 
+      function enforceBanStatus(bannedFlag, reasonText) {
+        if (!currentUser) return false;
+        const norm = normalizeEmail(currentUser.email);
+        if (norm === normalizeEmail(SUPER_ADMIN_EMAIL)) return false;
+        const banEntry = bannedEmailsMap.get(norm);
+        const isBannedNow = !!bannedFlag || !!banEntry;
+        const bannedGate = document.getElementById('bannedGate');
+        if (isBannedNow) {
+          stopUnreadReminderLoop();
+          if (unsubUpdates) { unsubUpdates(); unsubUpdates = null; }
+          if (unsubAllUsers) { unsubAllUsers(); unsubAllUsers = null; }
+          document.getElementById('bannedUserEmail').textContent = norm;
+          const finalReason = reasonText || (banEntry && banEntry.reason) || '';
+          const rBox = document.getElementById('bannedReasonBox');
+          if (finalReason) {
+            rBox.textContent = 'سبب الحظر: ' + finalReason;
+            rBox.classList.remove('hidden');
+          } else {
+            rBox.classList.add('hidden');
+          }
+          bannedGate.classList.remove('hidden');
+          return true;
+        } else {
+          bannedGate.classList.add('hidden');
+          return false;
+        }
+      }
+
+      unsubBanned = onSnapshot(collection(db, 'banned_users'), (snap) => {
+        const nextMap = new Map();
+        snap.forEach((d) => {
+          const data = d.data() || {};
+          const em = normalizeEmail(data.email || d.id);
+          if (em && data.banned !== false) {
+            nextMap.set(em, data);
+          }
+        });
+        bannedEmailsMap = nextMap;
+        enforceBanStatus(currentUserProfile.banned, currentUserProfile.banReason);
+        if (isAdmin && !document.getElementById('usersLobModal').classList.contains('hidden')) {
+          renderUsersLobManager();
+        }
+      }, () => {});
+
       unsubCurrentUser = onSnapshot(userRef, (snap) => {
         const data = snap.data() || {};
         const resolvedLob = normalizeLob(data.lob || currentUserProfile.lob || 'sales');
@@ -1143,9 +1210,14 @@
           name: data.name || fallbackName,
           email: data.email || normEmail,
           lob: resolvedLob,
+          banned: !!data.banned,
+          banReason: data.banReason || '',
           acknowledgments: data.acknowledgments || {},
           quizResults: data.quizResults || {}
         };
+        if (enforceBanStatus(currentUserProfile.banned, currentUserProfile.banReason)) {
+          return;
+        }
         document.getElementById('userBadge').classList.remove('hidden');
         document.getElementById('userDisplayName').textContent = currentUserProfile.name;
         document.getElementById('userDisplayEmail').textContent = currentUserProfile.email;
@@ -1234,6 +1306,9 @@
             name: data.name || data.email || 'مستخدم',
             email: data.email || '',
             lob: normalizeLob(data.lob || 'sales'),
+            banned: !!data.banned,
+            banReason: data.banReason || '',
+            bannedBy: data.bannedBy || '',
             acknowledgments: data.acknowledgments || {},
             quizResults: data.quizResults || {}
           });
@@ -1882,10 +1957,13 @@
     window.deleteUpdate = async function(id) {
       if (!isAdmin) return;
       if (!confirm('هل تريد نقل هذا التحديث إلى مجلد المحذوفات (Deleted)؟ لن يظهر للموظفين بعد النقل.')) return;
+      const deleterName = currentUserProfile.name || (currentUser ? currentUser.displayName : '') || (currentUser ? currentUser.email : '');
+      const deleterEmail = currentUser ? normalizeEmail(currentUser.email) : '';
       await updateDoc(doc(db, 'updates', id), {
         deleted: true,
         deletedAt: Date.now(),
-        deletedBy: currentUser ? currentUser.email : ''
+        deletedBy: deleterEmail,
+        deletedByName: deleterName
       });
       showToast('تم نقل التحديث إلى مجلد المحذوفات (Deleted)');
     };
@@ -1927,16 +2005,25 @@
 
       container.innerHTML = deletedUpdates.map((u) => {
         const lobsLabel = isAllScopeUpdate(u) ? 'All LOBs' : (u.lobs || []).map((l) => l.toUpperCase()).join(', ');
+        const deleterEmail = normalizeEmail(u.deletedBy || '');
+        const matchedProfile = deleterEmail ? allUsersProfiles.find((p) => normalizeEmail(p.email) === deleterEmail) : null;
+        const deleterDisplay = u.deletedByName || (matchedProfile && matchedProfile.name) || u.deletedBy || 'غير معروف';
+        const deleterSubEmail = (deleterEmail && deleterDisplay.toLowerCase() !== deleterEmail) ? ` (${deleterEmail})` : '';
+
         return `
           <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1 min-w-0">
+            <div class="space-y-1 min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-extrabold text-sm text-slate-900">${escapeHtml(u.title)}</span>
                 <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-200 text-slate-700 ltr-num">${escapeHtml(lobsLabel)}</span>
-                <span class="text-[11px] text-rose-600 font-bold ltr-num">حُذف: ${formatDate(u.deletedAt || u.createdAt)}</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-rose-100 text-rose-800 border border-rose-200">
+                  <span>🗑️ حُذف بواسطة:</span>
+                  <span>${escapeHtml(deleterDisplay)}</span>
+                  ${deleterSubEmail ? `<span class="ltr-num font-semibold text-rose-700">${escapeHtml(deleterSubEmail)}</span>` : ''}
+                </span>
+                <span class="text-[11px] text-slate-500 font-bold ltr-num">${formatDate(u.deletedAt || u.createdAt)}</span>
               </div>
               <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(u.body)}</p>
-              ${u.deletedBy ? `<div class="text-[10px] text-slate-400 ltr-num">Deleted by: ${escapeHtml(u.deletedBy)}</div>` : ''}
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
@@ -2003,19 +2090,27 @@
 
       container.innerHTML = filteredUsers.map((u) => {
         const currentLob = normalizeLob(u.lob);
+        const normEmail = normalizeEmail(u.email);
+        const isSuperUser = normEmail === normalizeEmail(SUPER_ADMIN_EMAIL);
+        const isUserBanned = !isSuperUser && (!!u.banned || bannedEmailsMap.has(normEmail));
+        const banInfo = bannedEmailsMap.get(normEmail);
+        const banReason = u.banReason || (banInfo && banInfo.reason) || '';
+
         return `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl ${isUserBanned ? 'bg-rose-50/80 border-rose-300' : 'bg-slate-50 border-slate-200'} border">
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-sm font-extrabold text-slate-900">${escapeHtml(u.name)}</span>
                 <span class="text-xs text-slate-500 ltr-num">${escapeHtml(u.email)}</span>
+                ${isUserBanned ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-600 text-white">🚫 محظور (Banned)</span>' : ''}
               </div>
               <div class="text-[11px] text-slate-500 mt-0.5">
                 LOB الحالي: <span class="font-extrabold text-slate-800 ltr-num">${currentLob.toUpperCase()}</span>
+                ${isUserBanned && banReason ? ` • <span class="text-rose-700 font-bold">السبب: ${escapeHtml(banReason)}</span>` : ''}
               </div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
               <select
                 onchange="window.adminUpdateUserLOB('${escapeAttr(u.uid)}', this.value)"
                 class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-extrabold bg-white text-slate-900 focus:outline-none focus:border-btech ltr-num"
@@ -2024,6 +2119,24 @@
                 <option value="chat" ${currentLob === 'chat' ? 'selected' : ''}>💬 Chat</option>
                 <option value="maintenance" ${currentLob === 'maintenance' ? 'selected' : ''}>🛠️ Maintenance</option>
               </select>
+
+              ${isSuperUser ? '' : (
+                isUserBanned
+                  ? `<button
+                      type="button"
+                      onclick="window.adminUnbanUser('${escapeAttr(u.uid)}', '${escapeAttr(normEmail)}')"
+                      class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white transition"
+                    >
+                      ✓ فك الحظر (Unban)
+                    </button>`
+                  : `<button
+                      type="button"
+                      onclick="window.adminBanUser('${escapeAttr(u.uid)}', '${escapeAttr(normEmail)}', '${escapeAttr(u.name)}')"
+                      class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white transition"
+                    >
+                      🚫 حظر (Ban)
+                    </button>`
+              )}
             </div>
           </div>
         `;
@@ -2042,6 +2155,56 @@
       }
       showToast(`تم تغيير LOB المستخدم إلى ${normalized.toUpperCase()}`);
     };
+
+    window.adminBanUser = async function(targetUid, targetEmail, targetName) {
+      if (!isAdmin) return;
+      const normEmail = normalizeEmail(targetEmail);
+      if (normEmail === normalizeEmail(SUPER_ADMIN_EMAIL)) {
+        showToast('لا يمكن حظر حساب المشرف الرئيسي');
+        return;
+      }
+      const reason = prompt(`هل أنت متأكد من حظر المستخدم "${targetName || normEmail}" ومنعه نهائياً من استخدام الموقع؟\nيمكنك كتابة سبب الحظر (اختياري):`, '');
+      if (reason === null) return;
+
+      const banPayload = {
+        banned: true,
+        banReason: reason.trim(),
+        bannedAt: Date.now(),
+        bannedBy: currentUser ? normalizeEmail(currentUser.email) : ''
+      };
+
+      if (targetUid) {
+        await setDoc(doc(db, 'users', targetUid), banPayload, { merge: true });
+      }
+      if (normEmail) {
+        await setDoc(doc(db, 'banned_users', normEmail), {
+          email: normEmail,
+          name: targetName || '',
+          ...banPayload
+        });
+      }
+      showToast(`تم حظر المستخدم ${targetName || normEmail} ومنعه من الوصول للموقع 🚫`);
+    };
+
+    window.adminUnbanUser = async function(targetUid, targetEmail) {
+      if (!isAdmin) return;
+      const normEmail = normalizeEmail(targetEmail);
+      if (!confirm(`هل تريد إلغاء الحظر عن "${normEmail}" والسماح له باستخدام الموقع مرة أخرى؟`)) return;
+
+      if (targetUid) {
+        await setDoc(doc(db, 'users', targetUid), {
+          banned: false,
+          banReason: '',
+          unbannedAt: Date.now(),
+          unbannedBy: currentUser ? normalizeEmail(currentUser.email) : ''
+        }, { merge: true });
+      }
+      if (normEmail) {
+        await deleteDoc(doc(db, 'banned_users', normEmail)).catch(() => {});
+      }
+      showToast(`تم إلغاء الحظر عن ${normEmail} ✓`);
+    };
+
 
     window.openAdminModal = function() {
       if (!isAdmin) return;
