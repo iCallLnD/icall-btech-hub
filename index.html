@@ -1468,6 +1468,7 @@
         });
         allUsersProfiles = usersList.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
         renderLobCompletionOverview();
+        if (isAdmin) renderUpdates();
         if (!document.getElementById('trackingModal').classList.contains('hidden')) {
           renderTrackingReport();
         }
@@ -1684,6 +1685,113 @@
       }
       renderUpdates();
     };
+
+    function computeUpdateReadStats(upd) {
+      if (!upd || !upd.id) {
+        return { readCount: 0, totalEligibleUsers: 0, readPct: 0, eligibleUsers: [] };
+      }
+      const lobs = Array.isArray(upd.lobs) ? upd.lobs : [];
+      const isAdminOnly = lobs.includes('admin');
+      const isAll = isAllScopeUpdate(upd);
+
+      const eligibleUsers = allUsersProfiles.filter((usr) => {
+        const usrGroup = getEffectiveGroupForProfile(usr, adminEmails);
+        if (isAdminOnly) {
+          return usrGroup === 'admin';
+        }
+        if (!OPERATIONAL_LOBS.includes(usrGroup)) {
+          return false;
+        }
+        if (isAll) return true;
+        return lobs.includes(usrGroup);
+      });
+
+      const totalEligibleUsers = eligibleUsers.length;
+      let readCount = 0;
+      eligibleUsers.forEach((usr) => {
+        if (usr.acknowledgments && usr.acknowledgments[upd.id]) {
+          readCount++;
+        }
+      });
+
+      const readPct = totalEligibleUsers === 0 ? 0 : Math.round((readCount / totalEligibleUsers) * 100);
+      return { readCount, totalEligibleUsers, readPct, eligibleUsers };
+    }
+
+    function renderAdminReadProgressBar(upd) {
+      if (!isAdmin) return '';
+      const stats = computeUpdateReadStats(upd);
+      const pct = stats.readPct;
+      const barColor = pct >= 80 ? 'bg-emerald-500' : (pct >= 40 ? 'bg-amber-500' : 'bg-rose-500');
+      const pctBadgeClass = pct >= 80
+        ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+        : (pct >= 40 ? 'text-amber-800 bg-amber-50 border-amber-200' : 'text-rose-700 bg-rose-50 border-rose-200');
+
+      return `
+        <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="font-extrabold text-slate-700">📊 نسبة قراءة التحديث (Admin Only)</span>
+            <div class="flex items-center gap-2 ltr-num">
+              <span class="text-slate-600 font-bold">${stats.readCount}/${stats.totalEligibleUsers} قرأوا</span>
+              <span class="px-2 py-0.5 rounded-md font-black border ${pctBadgeClass}">${pct}%</span>
+            </div>
+          </div>
+          <div class="w-full bg-slate-200/90 rounded-full h-2 overflow-hidden">
+            <div class="${barColor} h-2 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    const LONG_BODY_CHAR_THRESHOLD = 220;
+    const LONG_BODY_LINE_THRESHOLD = 4;
+    const expandedUpdateIds = new Set();
+
+    function isLongUpdateBody(bodyText) {
+      const raw = String(bodyText || '');
+      const lineCount = raw.split(/\r?\n/).length;
+      return raw.trim().length > LONG_BODY_CHAR_THRESHOLD || lineCount > LONG_BODY_LINE_THRESHOLD;
+    }
+
+    window.toggleUpdateExpand = function(updateId) {
+      if (!updateId) return;
+      const key = String(updateId);
+      if (expandedUpdateIds.has(key)) {
+        expandedUpdateIds.delete(key);
+      } else {
+        expandedUpdateIds.add(key);
+      }
+      renderUpdates();
+    };
+
+    function renderUpdateBodySection(u) {
+      const bodyRaw = String(u.body || '');
+      const isLong = isLongUpdateBody(bodyRaw);
+      const isExpanded = expandedUpdateIds.has(String(u.id));
+      const shouldCollapse = isLong && !isExpanded;
+
+      const bodyClasses = shouldCollapse
+        ? 'text-sm text-slate-600 leading-relaxed whitespace-pre-line line-clamp-3'
+        : 'text-sm text-slate-600 leading-relaxed whitespace-pre-line';
+
+      if (!isLong) {
+        return `<p class="${bodyClasses}">${escapeHtml(bodyRaw)}</p>`;
+      }
+
+      const btnLabel = isExpanded ? 'عرض أقل ▲' : 'عرض المزيد ▼';
+      return `
+        <div class="space-y-1.5">
+          <p class="${bodyClasses}">${escapeHtml(bodyRaw)}</p>
+          <button
+            type="button"
+            onclick="window.toggleUpdateExpand('${escapeAttr(u.id)}')"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition"
+          >
+            <span>${btnLabel}</span>
+          </button>
+        </div>
+      `;
+    }
 
     function isAcknowledgedByCurrentUser(updateId) {
       return !!(currentUserProfile.acknowledgments && currentUserProfile.acknowledgments[updateId]);
@@ -2932,7 +3040,8 @@
               ` : ''}
 
               <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(u.title)}</h3>
-              <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(u.body)}</p>
+              ${renderAdminReadProgressBar(u)}
+              ${renderUpdateBodySection(u)}
 
               ${u.script ? `
                 <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
